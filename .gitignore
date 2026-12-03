@@ -1,0 +1,18 @@
+# Chaves e configurações locais: nunca vão para o Git
+.env
+.env.*
+!.env.example
+
+# Dependências e arquivos gerados
+node_modules/
+out/
+dist/
+release/
+
+# Supabase CLI (arquivos locais)
+supabase/.temp/
+supabase/.branches/
+
+# Sistema
+.DS_Store
+Thumbs.db
