@@ -42,8 +42,26 @@ parâmetros? Atualize aqui.
 | `lib/servidores.ts` | `sairDoServidor(servidorId)` | Sai do servidor | 3 |
 | `lib/canais.ts` | `listarCanais(servidorId)` | Canais de texto e voz, em ordem (filtre por `tipo`) | 3 |
 | `lib/canais.ts` | `criarCanal(servidorId, nome, tipo)` | Cria canal `'texto'` ou `'voz'` | 3 |
+| `lib/mensagens.ts` | `listarMensagens(canalId, { antesDe?, limite? })` | Histórico (50 por vez), da mais antiga para a mais nova; `antesDe` = `criadoEm` da mais antiga na tela, para carregar mais | 4 |
+| `lib/mensagens.ts` | `enviarMensagem(canalId, texto)` | Envia (até 2000 caracteres) e devolve a mensagem | 4 |
+| `lib/mensagens.ts` | `ouvirMensagens(canalId, aoChegar)` | Mensagens novas ao vivo; devolve função para parar de ouvir | 4 |
 
 ## Entradas
+
+### 2026-12-03 — stydavyd (com o Claude) — Etapa 4
+**Feito:** back-end do chat no **PR #6** (depende do PR #5: faça o merge do #5 primeiro). Tabela `mensagens` com tempo real ligado e funções de `lib/mensagens.ts` (tabela acima). Testado num PostgreSQL local. A migration da Etapa 3 (PR #5) já foi aplicada no Supabase.
+**Decidido:**
+- Mensagem só em canal de **texto** (o banco recusa em canal de voz); até 2000 caracteres.
+- Se uma conta for apagada, as mensagens dela ficam, sem autor (`autor: null`, mostrar como "usuário removido").
+- Histórico carrega 50 por vez.
+
+**Para o outro:**
+- **Interface:** `ouvirMensagens` também entrega as mensagens que **você mesmo** enviou; use o `id` para não mostrar duas vezes. Ao vivo, elas podem chegar fora de ordem por milissegundos: ordene por `criadoEm`.
+- **Segurança, tabela `mensagens`:** RLS ligado e sem políticas. Sugestão: membro do servidor **lê** (`public.eh_membro_do_canal(canal_id)`); membro **insere** só com `autor_id = auth.uid()`; editar/apagar fica para a Etapa 7. O tempo real respeita essas políticas: sem a de leitura, nada chega ao vivo. A leitura de `perfis` também precisa estar liberada, para vir o nome do autor.
+
+**Próximos passos:**
+- stydavyd: aplicar a migration de mensagens no Supabase; depois, back-end da Etapa 5 (voz e tela).
+- lokyuss: esqueleto (Etapa 1) e políticas de todas as tabelas.
 
 ### 2026-12-03 — stydavyd (com o Claude) — Etapa 3
 **Feito:** back-end da Etapa 3 no **PR #5**: tabelas `servidores`, `membros` e `canais`, convites por código e funções de `lib/servidores.ts` e `lib/canais.ts` (tabela acima). Testado num PostgreSQL local.
