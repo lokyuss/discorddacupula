@@ -52,4 +52,6 @@ parâmetros? Atualize aqui.
 
 **Próximos passos:**
 - lokyuss: refazer o esqueleto (Etapa 1).
-- stydavyd: criar o projeto no Supabase, convidar o lokyuss e aplicar a migration de perfis; depois, back-end da Etapa 3 (servidores e canais).
+- stydavyd: convidar o lokyuss para o projeto no Supabase; depois, back-end da Etapa 3 (servidores e canais).
+
+**Atualização (20:22):** projeto Supabase criado pelo stydavyd e migration `20261203230000_cria_perfis.sql` aplicada nele pelo SQL Editor (antes do merge do PR #4, para testar). Se o PR #4 mudar a tabela, a correção vai numa migration nova.
