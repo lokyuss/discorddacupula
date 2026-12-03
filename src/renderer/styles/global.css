@@ -1,0 +1,26 @@
+@import 'tailwindcss';
+
+/* Cores próprias do Cúpula (tema escuro, destaque âmbar). */
+@theme {
+  --color-fundo: #0e1016;
+  --color-painel: #14161f;
+  --color-superficie: #1b1e29;
+  --color-elevado: #242836;
+  --color-borda: #2c3142;
+  --color-texto: #e6e8ef;
+  --color-suave: #9097ab;
+  --color-destaque: #f2a93b;
+  --color-online: #3ecf8e;
+}
+
+html, body, #root {
+  height: 100%;
+  margin: 0;
+}
+
+body {
+  background: var(--color-fundo);
+  color: var(--color-texto);
+  font-family: system-ui, 'Segoe UI', sans-serif;
+  user-select: none;
+}
