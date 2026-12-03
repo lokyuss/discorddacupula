@@ -37,6 +37,22 @@ parâmetros? Atualize aqui.
 
 ## Entradas
 
+### 2026-12-03 — lokyuss (com o Claude)
+**Feito:** Etapa 1 refeita: projeto Electron + React + TypeScript + Tailwind (v4) com `electron-vite`, e o layout fixo com dados de exemplo (barra de servidores, canais de texto e voz, chat com caixa de mensagem, membros). `@supabase/supabase-js` instalado. Nada de `lib/`, `supabase/`, `.gitignore` ou `.env.example` foi alterado. (PR da branch `etapa1-esqueleto`.)
+**Decidido:**
+- Paleta **Noite Âmbar** (detalhes na seção 7 do `PLANO.md`). Use as classes do tema (`bg-fundo-medio`, `text-destaque`…) em vez de cores soltas.
+- Dados de exemplo ficam em `src/renderer/features/layout/dadosDeExemplo.ts`, longe de `lib/`. Serão trocados pelas funções de `lib/` a partir da Etapa 2.
+- O Vite lê o `.env` da **raiz** do projeto (`envDir` no `electron.vite.config.ts`), então `import.meta.env.VITE_SUPABASE_URL` funciona no `lib/supabase.ts`.
+
+**Para o outro:**
+- Criei o mínimo em `src/main/index.ts` (abre a janela) e `src/preload/index.ts` (vazio), que são pastas suas. A janela usa `contextIsolation: true`, `nodeIntegration: false` e `sandbox: true`; por favor mantenha assim quando for mexer.
+- O `index.html` tem uma Content-Security-Policy que só libera conexões para `*.supabase.co`. Quando entrar o LiveKit (Etapa 5), o domínio dele precisa ser adicionado no `connect-src`; me avise.
+- O app ainda não importa nada de `lib/`. Por isso ele abre sem `.env`; quando a Etapa 2 ligar o login, vai precisar do `.env` preenchido.
+
+**Próximos passos:**
+- stydavyd: revisar e fazer o merge do PR da Etapa 1.
+- lokyuss: políticas RLS da tabela `perfis` (pedido do PR #4) e telas de cadastro/login/perfil da Etapa 2.
+
 ### 2026-12-03 — stydavyd (com o Claude)
 **Feito:** revisada a ordem das etapas e definida a divisão de trabalho no `PLANO.md` (seção 3); criado este diário (PR #3). Back-end da Etapa 2: tabela `perfis` e funções de `lib/auth.ts` e `lib/perfis.ts` (PR #4).
 **Decidido:**
