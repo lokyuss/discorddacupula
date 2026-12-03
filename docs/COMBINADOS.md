@@ -53,17 +53,40 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 **lokyuss**
 - [ ] Revisar e fazer o merge dos PRs do back-end, **na ordem**: #5 (servidores e canais) e depois #6 (chat).
 - [ ] Refazer o esqueleto (Etapa 1) e instalar `@supabase/supabase-js`.
-- [ ] Políticas de RLS de `perfis`, `servidores`, `membros`, `canais` e `mensagens` (sugestões nas entradas de cada etapa, abaixo), numa migration em `supabase/migrations/`.
-- [ ] Revisar as funções `security definer`: `criar_perfil_do_novo_usuario`, `criar_servidor`, `entrar_por_convite`, `trocar_codigo_convite`, `eh_membro`, `eh_dono` e `eh_membro_do_canal`.
+- [x] ~~Políticas de RLS de `perfis`, `servidores`, `membros`, `canais` e `mensagens`~~ (2026-12-03, PR da branch `seguranca-etapas-2-a-4`).
+- [x] ~~Revisar as funções `security definer`~~ (2026-12-03; resultado na entrada do lokyuss abaixo).
+- [ ] Testar as políticas no Supabase (depende do convite abaixo).
 - [ ] Configurar o Supabase Auth (confirmação de e-mail, regras de senha).
 
 **stydavyd**
 - [ ] Convidar o lokyuss para o projeto no Supabase (papel Developer).
 - [ ] Criar o projeto no LiveKit Cloud (Etapa 5).
+- [ ] Depois do merge do PR de segurança, aplicar no Supabase, na ordem: `20261204000000_politicas_perfis`, `20261204000100_politicas_servidores_e_canais`, `20261204000200_politicas_mensagens`.
+- [ ] (Pequeno, sem pressa) `gerar_codigo_convite`: o 7º caractere do código usa o byte 6 do UUID, que tem a versão fixa ("4"), então esse caractere só sai de metade do alfabeto. Corrigir numa migration nova (ex.: usar os bytes 8 a 15, ou `gen_random_bytes(8)` do pgcrypto).
 
 **Já aplicado no Supabase:** `20261203230000_cria_perfis`, `20261203233000_cria_servidores_e_canais`, `20261203234500_cria_mensagens`.
 
 ## Entradas
+
+### 2026-12-03 — lokyuss (com o Claude) — Segurança das Etapas 2 a 4
+**Feito:** políticas de RLS de todas as tabelas, em 3 migrations novas (nenhum arquivo do stydavyd foi alterado):
+- `20261204000000_politicas_perfis.sql`: logado lê todos os perfis; cada um altera só o próprio (só `nome` e `avatar_url`).
+- `20261204000100_politicas_servidores_e_canais.sql`: membro lê servidor, membros e canais; dono altera (só `nome`/`icone_url`) e apaga o servidor; cada um sai do servidor, menos o dono; dono cria, altera (só `nome`/`posicao`) e apaga canais.
+- `20261204000200_politicas_mensagens.sql`: membro do canal lê (vale para o tempo real) e envia só em nome próprio. Editar/apagar: Etapa 7.
+
+**Decidido:**
+- Além das políticas, uso **permissão por coluna** (`grant update (nome, avatar_url)` etc.). Assim ninguém troca `dono_id`, `codigo_convite`, `autor_id` ou `criado_em` pelo app, mesmo que a política deixe a linha passar.
+- O papel `anon` (não logado) perde todo acesso a essas tabelas.
+
+**Para o outro:**
+- **Revisão das funções `security definer`:** todas têm `set search_path = ''` e usam `auth.uid()` (ninguém age em nome de outro). `criar_perfil_do_novo_usuario` e `gerar_codigo_convite` não podem ser chamadas pelo app. **Nenhum problema grave.** Só um detalhe pequeno no `gerar_codigo_convite` (veja suas pendências).
+- **Colunas que o app pode gravar** (se `lib/` mandar outra, o banco recusa com "permission denied"): `perfis`: nome, avatar_url · `servidores`: nome, icone_url · `canais`: inserir servidor_id, nome, tipo, posicao; alterar nome, posicao · `mensagens`: inserir canal_id, conteudo. O `lib/` atual já está dentro disso.
+- Se precisar de algo novo (ex.: dono expulsar membro, editar mensagem), me avise aqui que eu escrevo a política.
+- Observação de design, não é bug: como `servidores.dono_id` tem `on delete cascade`, se o dono apagar a conta, o servidor some para todos.
+
+**Próximos passos:**
+- stydavyd: revisar/merge do PR, aplicar as 3 migrations e me convidar no Supabase.
+- lokyuss: testar as políticas no Supabase com duas contas; config do Auth; telas da Etapa 2.
 
 ### 2026-12-03 — stydavyd (com o Claude) — Etapa 4
 **Feito:** back-end do chat no **PR #6** (depende do PR #5: faça o merge do #5 primeiro). Tabela `mensagens` com tempo real ligado e funções de `lib/mensagens.ts` (tabela acima). Testado num PostgreSQL local. A migration da Etapa 3 (PR #5) já foi aplicada no Supabase.
