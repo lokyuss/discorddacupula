@@ -1,8 +1,31 @@
 @import 'tailwindcss';
 
+/* Paleta "Noite Âmbar" — cores próprias da Cúpula.
+   Cada cor vira uma classe do Tailwind: bg-fundo-chat, text-destaque, border-borda etc. */
+@theme {
+  --color-fundo-escuro: #14110f; /* barra de servidores */
+  --color-fundo-medio: #1c1917; /* canais e membros */
+  --color-fundo-chat: #24201d; /* área do chat */
+  --color-fundo-hover: #2e2925; /* item com o mouse em cima */
+  --color-borda: #342e29;
+  --color-texto: #f5efe6;
+  --color-texto-apagado: #a8a29e;
+  --color-destaque: #f59e0b; /* âmbar */
+  --color-destaque-forte: #d97706;
+  --color-online: #84cc16;
+  --color-ausente: #eab308;
+}
+
 html,
 body,
 #root {
   height: 100%;
   margin: 0;
+}
+
+body {
+  background: var(--color-fundo-chat);
+  color: var(--color-texto);
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  user-select: none;
 }
