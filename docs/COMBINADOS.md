@@ -55,9 +55,10 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [ ] Refazer o esqueleto (Etapa 1) e instalar `@supabase/supabase-js`.
 - [ ] Políticas de RLS de `perfis`, `servidores`, `membros`, `canais` e `mensagens` (sugestões nas entradas de cada etapa, abaixo), numa migration em `supabase/migrations/`.
 - [ ] Revisar as funções `security definer`: `criar_perfil_do_novo_usuario`, `criar_servidor`, `entrar_por_convite`, `trocar_codigo_convite`, `eh_membro`, `eh_dono` e `eh_membro_do_canal`.
-- [ ] Configurar o Supabase Auth (confirmação de e-mail, regras de senha). O stydavyd já convidou você para o projeto no Supabase; aceite o convite pelo e-mail.
+- [ ] Configurar o Supabase Auth (confirmação de e-mail, regras de senha).
 
 **stydavyd**
+- [ ] Convidar o lokyuss para o projeto no Supabase (papel Developer).
 - [ ] Criar o projeto no LiveKit Cloud (Etapa 5).
 
 **Já aplicado no Supabase:** `20261203230000_cria_perfis`, `20261203233000_cria_servidores_e_canais`, `20261203234500_cria_mensagens`.
