@@ -29,7 +29,7 @@ Gerenciador de pacotes: **npm**. Versão do Node: **LTS atual**.
 > quanto montar WebRTC na mão, então dá para ter cedo. O resto do plano não mudou.
 
 - [ ] **Etapa 0 — Preparação**: Git, Node LTS, VS Code e Claude Code instalados nos dois PCs; ambos com acesso ao repositório e ao projeto Supabase.
-- [ ] **Etapa 1 — Esqueleto**: projeto Electron + React + TS + Tailwind rodando; janela com o layout fixo (barra de servidores, lista de canais, área de chat, lista de membros), ainda sem dados reais. *(O primeiro esqueleto foi excluído; precisa ser refeito.)*
+- [x] **Etapa 1 — Esqueleto**: projeto Electron + React + TS + Tailwind rodando; janela com o layout fixo (barra de servidores, lista de canais, área de chat, lista de membros), ainda sem dados reais.
 - [ ] **Etapa 2 — Contas**: cadastro, login e logout (Supabase Auth); perfil com nome e avatar.
 - [ ] **Etapa 3 — Servidores e canais**: criar servidor, convidar por código, entrar, criar canais de **texto e de voz**.
 - [ ] **Etapa 4 — Chat em tempo real**: enviar e receber mensagens ao vivo (Supabase Realtime), histórico com rolagem.
@@ -148,4 +148,5 @@ cupula/
 
 - Nome: **Cúpula**
 - Tema escuro por padrão.
-- Cores, logo e fonte: **a definir** (próprias, não copiadas do Discord).
+- Cores: paleta **Noite Âmbar** (fundos grafite quente `#14110f` / `#1c1917` / `#24201d`, texto `#f5efe6`, destaque âmbar `#f59e0b`). Definidas em `src/renderer/styles/global.css` como classes do Tailwind (`bg-fundo-chat`, `text-destaque`…).
+- Logo e fonte: **a definir** (próprias, não copiadas do Discord).
