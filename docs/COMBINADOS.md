@@ -46,6 +46,22 @@ parâmetros? Atualize aqui.
 | `lib/mensagens.ts` | `enviarMensagem(canalId, texto)` | Envia (até 2000 caracteres) e devolve a mensagem | 4 |
 | `lib/mensagens.ts` | `ouvirMensagens(canalId, aoChegar)` | Mensagens novas ao vivo; devolve função para parar de ouvir | 4 |
 
+## Pendências abertas
+
+Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e anota a data.
+
+**lokyuss**
+- [ ] Revisar e fazer o merge dos PRs do back-end, **na ordem**: #5 (servidores e canais) e depois #6 (chat).
+- [ ] Refazer o esqueleto (Etapa 1) e instalar `@supabase/supabase-js`.
+- [ ] Políticas de RLS de `perfis`, `servidores`, `membros`, `canais` e `mensagens` (sugestões nas entradas de cada etapa, abaixo), numa migration em `supabase/migrations/`.
+- [ ] Revisar as funções `security definer`: `criar_perfil_do_novo_usuario`, `criar_servidor`, `entrar_por_convite`, `trocar_codigo_convite`, `eh_membro`, `eh_dono` e `eh_membro_do_canal`.
+- [ ] Configurar o Supabase Auth (confirmação de e-mail, regras de senha). O stydavyd já convidou você para o projeto no Supabase; aceite o convite pelo e-mail.
+
+**stydavyd**
+- [ ] Criar o projeto no LiveKit Cloud (Etapa 5).
+
+**Já aplicado no Supabase:** `20261203230000_cria_perfis`, `20261203233000_cria_servidores_e_canais`, `20261203234500_cria_mensagens`.
+
 ## Entradas
 
 ### 2026-12-03 — stydavyd (com o Claude) — Etapa 4
@@ -60,7 +76,7 @@ parâmetros? Atualize aqui.
 - **Segurança, tabela `mensagens`:** RLS ligado e sem políticas. Sugestão: membro do servidor **lê** (`public.eh_membro_do_canal(canal_id)`); membro **insere** só com `autor_id = auth.uid()`; editar/apagar fica para a Etapa 7. O tempo real respeita essas políticas: sem a de leitura, nada chega ao vivo. A leitura de `perfis` também precisa estar liberada, para vir o nome do autor.
 
 **Próximos passos:**
-- stydavyd: aplicar a migration de mensagens no Supabase; depois, back-end da Etapa 5 (voz e tela).
+- stydavyd: ~~aplicar a migration de mensagens no Supabase~~ (feito 20:33); depois, back-end da Etapa 5 (voz e tela).
 - lokyuss: esqueleto (Etapa 1) e políticas de todas as tabelas.
 
 ### 2026-12-03 — stydavyd (com o Claude) — Etapa 3
