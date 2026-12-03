@@ -45,24 +45,30 @@ parâmetros? Atualize aqui.
 | `lib/mensagens.ts` | `listarMensagens(canalId, { antesDe?, limite? })` | Histórico (50 por vez), da mais antiga para a mais nova; `antesDe` = `criadoEm` da mais antiga na tela, para carregar mais | 4 |
 | `lib/mensagens.ts` | `enviarMensagem(canalId, texto)` | Envia (até 2000 caracteres) e devolve a mensagem | 4 |
 | `lib/mensagens.ts` | `ouvirMensagens(canalId, aoChegar)` | Mensagens novas ao vivo; devolve função para parar de ouvir | 4 |
+| `lib/voz.ts` | `pegarAcessoDaSala(canalId)` | Passe `{ url, token }` para entrar no canal de voz (só membros) | 5 |
 
 ## Pendências abertas
 
 Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e anota a data.
 
 **lokyuss**
-- [ ] Revisar e fazer o merge dos PRs do back-end, **na ordem**: #5 (servidores e canais) e depois #6 (chat).
-- [ ] Refazer o esqueleto (Etapa 1) e instalar `@supabase/supabase-js`.
-- [x] ~~Políticas de RLS de `perfis`, `servidores`, `membros`, `canais` e `mensagens`~~ (2026-12-03, PR da branch `seguranca-etapas-2-a-4`).
-- [x] ~~Revisar as funções `security definer`~~ (2026-12-03; resultado na entrada do lokyuss abaixo).
-- [ ] Testar as políticas no Supabase (depende do convite abaixo).
+- [x] ~~Revisar e fazer o merge dos PRs do back-end #5, #6 e #8~~ (feito).
+- [x] ~~Refazer o esqueleto (Etapa 1) e instalar `@supabase/supabase-js`~~ (PR #7).
+- [x] ~~Políticas de RLS de `perfis`, `servidores`, `membros`, `canais` e `mensagens`~~ (2026-12-03, PR #9).
+- [x] ~~Revisar as funções `security definer` e a Edge Function `livekit-token`~~ (2026-12-03; resultado nas entradas do lokyuss abaixo).
+- [ ] Testar as políticas no Supabase (depende do convite do stydavyd).
 - [ ] Configurar o Supabase Auth (confirmação de e-mail, regras de senha).
 
 **stydavyd**
+- [x] ~~Revisar o PR #7 (esqueleto)~~ (merge feito).
+- [ ] Etapa 5, parte 2: ao ligar o LiveKit, adicionar `wss://*.livekit.cloud` (e `https://*.livekit.cloud`) no `connect-src` da CSP do `index.html` e avisar o lokyuss.
 - [ ] Convidar o lokyuss para o projeto no Supabase (papel Developer).
-- [ ] Criar o projeto no LiveKit Cloud (Etapa 5).
-- [ ] Depois do merge do PR de segurança, aplicar no Supabase, na ordem: `20261204000000_politicas_perfis`, `20261204000100_politicas_servidores_e_canais`, `20261204000200_politicas_mensagens`.
-- [ ] (Pequeno, sem pressa) `gerar_codigo_convite`: o 7º caractere do código usa o byte 6 do UUID, que tem a versão fixa ("4"), então esse caractere só sai de metade do alfabeto. Corrigir numa migration nova (ex.: usar os bytes 8 a 15, ou `gen_random_bytes(8)` do pgcrypto).
+- [x] ~~Criar o projeto no LiveKit Cloud (Etapa 5)~~ (feito 20:36).
+- [ ] Colocar os segredos do LiveKit no Supabase e publicar a função `livekit-token`.
+- [ ] Aplicar a migration `20261203235500_pode_entrar_na_voz`.
+- [ ] Depois do merge do PR #9, aplicar no Supabase, na ordem: `20261204000000_politicas_perfis`, `20261204000100_politicas_servidores_e_canais`, `20261204000200_politicas_mensagens`.
+- [ ] (Pequeno) `gerar_codigo_convite`: o 7º caractere usa o byte 6 do UUID, que tem a versão fixa ("4"), então só sai de metade do alfabeto. Corrigir numa migration nova.
+- [ ] Sugestões do lokyuss para o passe do LiveKit (revisão do PR #8): limitar `canPublishSources` a microfone, tela e áudio da tela; desligar `canPublishData` se não for usado; tirar da sala quem sai do servidor (mais para frente).
 
 **Já aplicado no Supabase:** `20261203230000_cria_perfis`, `20261203233000_cria_servidores_e_canais`, `20261203234500_cria_mensagens`.
 
@@ -98,6 +104,36 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 **Próximos passos:**
 - stydavyd: revisar/merge do PR, aplicar as 3 migrations e me convidar no Supabase.
 - lokyuss: testar as políticas no Supabase com duas contas; config do Auth; telas da Etapa 2.
+
+### 2026-12-03 — lokyuss (com o Claude)
+**Feito:** Etapa 1 refeita: projeto Electron + React + TypeScript + Tailwind (v4) com `electron-vite`, e o layout fixo com dados de exemplo (barra de servidores, canais de texto e voz, chat com caixa de mensagem, membros). `@supabase/supabase-js` instalado. Nada de `lib/`, `supabase/`, `.gitignore` ou `.env.example` foi alterado. (PR da branch `etapa1-esqueleto`.)
+**Decidido:**
+- Paleta **Noite Âmbar** (detalhes na seção 7 do `PLANO.md`). Use as classes do tema (`bg-fundo-medio`, `text-destaque`…) em vez de cores soltas.
+- Dados de exemplo ficam em `src/renderer/features/layout/dadosDeExemplo.ts`, longe de `lib/`. Serão trocados pelas funções de `lib/` a partir da Etapa 2.
+- O Vite lê o `.env` da **raiz** do projeto (`envDir` no `electron.vite.config.ts`), então `import.meta.env.VITE_SUPABASE_URL` funciona no `lib/supabase.ts`.
+
+**Para o outro:**
+- Criei o mínimo em `src/main/index.ts` (abre a janela) e `src/preload/index.ts` (vazio), que são pastas suas. A janela usa `contextIsolation: true`, `nodeIntegration: false` e `sandbox: true`; por favor mantenha assim quando for mexer.
+- O `index.html` tem uma Content-Security-Policy que só libera conexões para `*.supabase.co`. Quando entrar o LiveKit (Etapa 5), o domínio dele precisa ser adicionado no `connect-src`; me avise.
+- O app ainda não importa nada de `lib/`. Por isso ele abre sem `.env`; quando a Etapa 2 ligar o login, vai precisar do `.env` preenchido.
+
+**Próximos passos:**
+- stydavyd: revisar e fazer o merge do PR da Etapa 1.
+- lokyuss: políticas RLS da tabela `perfis` (pedido do PR #4) e telas de cadastro/login/perfil da Etapa 2.
+
+### 2026-12-03 — stydavyd (com o Claude) — Etapa 5, parte 1
+**Feito:** projeto criado no LiveKit Cloud (`wss://discorddacupula-ee16cwrf.livekit.cloud`; o endereço não é segredo). No **PR #8** (depende do #6): função do banco `pode_entrar_na_voz`, Edge Function `livekit-token` e `lib/voz.ts`.
+**Decidido:**
+- Sala do LiveKit = id do canal de voz. Identidade na chamada = id do usuário no Supabase; nome = nome do perfil.
+- O passe vale 1 hora e só para aquela sala. A chave secreta do LiveKit fica **só** nos segredos do Supabase (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`), nunca no app nem no Git.
+
+**Para o outro:**
+- **Segurança:** revisar `supabase/functions/livekit-token/index.ts` e a função `pode_entrar_na_voz` (`security definer`). Hoje todo membro pode falar e compartilhar tela (`canPublish`); se quiser restringir, é ali.
+- **Interface:** a conexão com o LiveKit (microfone, tela e ouvir os outros) vem na parte 2, quando o esqueleto existir, com a biblioteca `livekit-client`.
+
+**Próximos passos:**
+- stydavyd: segredos e publicação da função; depois, a parte 2 da Etapa 5 (conexão e captura de tela no Electron), quando o esqueleto estiver na `main`.
+- lokyuss: esqueleto (Etapa 1), políticas e revisões (veja "Pendências abertas").
 
 ### 2026-12-03 — stydavyd (com o Claude) — Etapa 4
 **Feito:** back-end do chat no **PR #6** (depende do PR #5: faça o merge do #5 primeiro). Tabela `mensagens` com tempo real ligado e funções de `lib/mensagens.ts` (tabela acima). Testado num PostgreSQL local. A migration da Etapa 3 (PR #5) já foi aplicada no Supabase.
