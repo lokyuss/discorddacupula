@@ -34,8 +34,34 @@ parâmetros? Atualize aqui.
 | `lib/auth.ts` | `aoMudarSessao(callback)` | Avisa quando a pessoa entra ou sai; devolve função para parar de ouvir | 2 |
 | `lib/perfis.ts` | `buscarPerfil(id)` | Nome e avatar de um usuário | 2 |
 | `lib/perfis.ts` | `atualizarMeuPerfil({ nome, avatarUrl })` | Muda nome e/ou avatar do usuário logado | 2 |
+| `lib/servidores.ts` | `criarServidor(nome)` | Cria servidor; quem cria vira dono; já vem com canais "geral" (texto) e "Geral" (voz) | 3 |
+| `lib/servidores.ts` | `entrarPorConvite(codigo)` | Entra pelo código de 8 caracteres | 3 |
+| `lib/servidores.ts` | `listarMeusServidores()` | Servidores em que o usuário está | 3 |
+| `lib/servidores.ts` | `buscarCodigoConvite(servidorId)` | Código atual, para mostrar/copiar | 3 |
+| `lib/servidores.ts` | `trocarCodigoConvite(servidorId)` | Gera código novo (só o dono) | 3 |
+| `lib/servidores.ts` | `sairDoServidor(servidorId)` | Sai do servidor | 3 |
+| `lib/canais.ts` | `listarCanais(servidorId)` | Canais de texto e voz, em ordem (filtre por `tipo`) | 3 |
+| `lib/canais.ts` | `criarCanal(servidorId, nome, tipo)` | Cria canal `'texto'` ou `'voz'` | 3 |
 
 ## Entradas
+
+### 2026-12-03 — stydavyd (com o Claude) — Etapa 3
+**Feito:** back-end da Etapa 3 no **PR #5**: tabelas `servidores`, `membros` e `canais`, convites por código e funções de `lib/servidores.ts` e `lib/canais.ts` (tabela acima). Testado num PostgreSQL local.
+**Decidido:**
+- Código de convite: 8 caracteres, sem letras/números confundíveis (sem I, O, 0, 1); maiúsculas/minúsculas tanto faz.
+- Papéis por enquanto: só `dono` e `membro`.
+- Todo servidor novo já nasce com os canais "geral" (texto) e "Geral" (voz).
+
+**Para o outro (segurança, PR #5):** as três tabelas estão com RLS ligado e sem políticas. Sugestão do que precisam:
+- `servidores`: membro **lê**; ninguém insere pelo app (só via `criar_servidor`); dono **altera** nome/ícone e **apaga**.
+- `membros`: membro **lê** os membros do mesmo servidor; cada um **apaga só a própria linha** (sair), mas o dono não pode sair (deve apagar o servidor); ninguém insere pelo app (só via funções).
+- `canais`: membro **lê**; dono **cria, altera e apaga**.
+- Para as políticas, use `public.eh_membro(servidor_id)` e `public.eh_dono(servidor_id)`; elas evitam o erro de recursão infinita quando a política de `membros` consulta a própria `membros`.
+- Revisar as funções `security definer`: `criar_servidor`, `entrar_por_convite`, `trocar_codigo_convite`, `eh_membro` e `eh_dono`.
+
+**Próximos passos:**
+- stydavyd: aplicar a migration no Supabase; depois, back-end da Etapa 4 (chat).
+- lokyuss: esqueleto (Etapa 1) e políticas de `perfis`, `servidores`, `membros` e `canais`.
 
 ### 2026-12-03 — stydavyd (com o Claude)
 **Feito:** revisada a ordem das etapas e definida a divisão de trabalho no `PLANO.md` (seção 3); criado este diário (PR #3). Back-end da Etapa 2: tabela `perfis` e funções de `lib/auth.ts` e `lib/perfis.ts` (PR #4).
