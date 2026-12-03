@@ -68,6 +68,17 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 
 ## Entradas
 
+### 2026-12-03 — lokyuss (com o Claude) — Revisão do PR #8 (passe do LiveKit)
+**Feito:** revisão de segurança do **PR #8** e aprovação no GitHub. A chave secreta fica só no servidor, o passe só sai para quem está logado e é membro de um canal de voz, vale só para aquela sala por 1 hora e usa a identidade real do usuário. Não dá poder de administrador da sala. A `pode_entrar_na_voz` tem `search_path` fixo. Não há tabela nova, então não precisa de política nova.
+**Para o outro (sugestões, sem pressa):**
+- Limitar `canPublishSources` a microfone, tela e áudio da tela (hoje a câmera também é permitida).
+- Quem sai do servidor continua na chamada até se desconectar. Mais para frente, tirar a pessoa da sala pelo servidor do LiveKit.
+- Desligar `canPublishData` se não for usado.
+- Depois de publicar a função, testar três casos: membro (recebe o passe), quem não é membro (403) e quem não está logado (401).
+- Vai dar conflito no `COMBINADOS.md` entre o #8 e o PR de segurança. Quem fizer o merge por último resolve.
+
+**Próximos passos:** lokyuss: fazer o merge na ordem #5 → #6 → #8.
+
 ### 2026-12-03 — lokyuss (com o Claude) — Segurança das Etapas 2 a 4
 **Feito:** políticas de RLS de todas as tabelas, em 3 migrations novas (nenhum arquivo do stydavyd foi alterado):
 - `20261204000000_politicas_perfis.sql`: logado lê todos os perfis; cada um altera só o próprio (só `nome` e `avatar_url`).
