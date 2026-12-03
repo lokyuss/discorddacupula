@@ -49,6 +49,7 @@ parâmetros? Atualize aqui.
 - O esqueleto (Etapa 1) foi excluído e precisa ser refeito pela interface. Enquanto isso, o back-end adiantou a Etapa 2 (contas) no **PR #4**.
 - **Segurança, tabela `perfis` (PR #4):** está com RLS ligado e sem políticas. Precisa de: qualquer usuário logado **lê** os perfis; cada um **altera só o próprio**; ninguém insere nem apaga pelo app (o gatilho de cadastro e o `on delete cascade` cuidam disso). Revisar também o gatilho `criar_perfil_do_novo_usuario` (`security definer`).
 - Ao refazer o esqueleto, instalar `@supabase/supabase-js` (usado em `src/renderer/lib/`).
+
 **Próximos passos:**
 - lokyuss: refazer o esqueleto (Etapa 1).
-- stydavyd: criar o projeto no Supabase e convidar o lokyuss; back-end de contas.
+- stydavyd: criar o projeto no Supabase, convidar o lokyuss e aplicar a migration de perfis; depois, back-end da Etapa 3 (servidores e canais).
