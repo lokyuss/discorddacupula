@@ -38,14 +38,17 @@ parâmetros? Atualize aqui.
 ## Entradas
 
 ### 2026-12-03 — stydavyd (com o Claude)
-**Feito:** revisada a ordem das etapas e definida a divisão de trabalho no `PLANO.md` (seção 3); criado este diário.
+**Feito:** revisada a ordem das etapas e definida a divisão de trabalho no `PLANO.md` (seção 3); criado este diário (PR #3). Back-end da Etapa 2: tabela `perfis` e funções de `lib/auth.ts` e `lib/perfis.ts` (PR #4).
 **Decidido:**
 - Voz e compartilhamento de tela sobem para a **Etapa 5**.
 - Divisão por camada: **lokyuss** fica com a interface e a segurança; **stydavyd** com o back-end.
 - Toda tabela nasce com RLS ligado e sem políticas; as políticas são do lokyuss.
 - Funções combinadas da Etapa 2 (tabela acima). Se quiser outro nome ou parâmetro, diga aqui.
 
-**Para o outro:** o esqueleto (Etapa 1) foi excluído e precisa ser refeito pela interface. Enquanto isso, o back-end adianta a Etapa 2 (contas).
+**Para o outro:**
+- O esqueleto (Etapa 1) foi excluído e precisa ser refeito pela interface. Enquanto isso, o back-end adiantou a Etapa 2 (contas) no **PR #4**.
+- **Segurança, tabela `perfis` (PR #4):** está com RLS ligado e sem políticas. Precisa de: qualquer usuário logado **lê** os perfis; cada um **altera só o próprio**; ninguém insere nem apaga pelo app (o gatilho de cadastro e o `on delete cascade` cuidam disso). Revisar também o gatilho `criar_perfil_do_novo_usuario` (`security definer`).
+- Ao refazer o esqueleto, instalar `@supabase/supabase-js` (usado em `src/renderer/lib/`).
 **Próximos passos:**
 - lokyuss: refazer o esqueleto (Etapa 1).
 - stydavyd: criar o projeto no Supabase e convidar o lokyuss; back-end de contas.
