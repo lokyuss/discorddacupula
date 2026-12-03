@@ -52,7 +52,7 @@ parâmetros? Atualize aqui.
 Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e anota a data.
 
 **lokyuss**
-- [ ] Revisar e fazer o merge dos PRs do back-end, **na ordem**: #5 (servidores e canais), #6 (chat) e #7 (passe do LiveKit).
+- [ ] Revisar e fazer o merge dos PRs do back-end, **na ordem**: #5 (servidores e canais), #6 (chat) e #8 (passe do LiveKit); o #7 é o esqueleto, do próprio lokyuss.
 - [ ] Refazer o esqueleto (Etapa 1) e instalar `@supabase/supabase-js`.
 - [ ] Políticas de RLS de `perfis`, `servidores`, `membros`, `canais` e `mensagens` (sugestões nas entradas de cada etapa, abaixo), numa migration em `supabase/migrations/`.
 - [ ] Revisar as funções `security definer`: `criar_perfil_do_novo_usuario`, `criar_servidor`, `entrar_por_convite`, `trocar_codigo_convite`, `eh_membro`, `eh_dono`, `eh_membro_do_canal` e `pode_entrar_na_voz`; e a Edge Function `supabase/functions/livekit-token`.
@@ -69,7 +69,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 ## Entradas
 
 ### 2026-12-03 — stydavyd (com o Claude) — Etapa 5, parte 1
-**Feito:** projeto criado no LiveKit Cloud (`wss://discorddacupula-ee16cwrf.livekit.cloud`; o endereço não é segredo). No **PR #7** (depende do #6): função do banco `pode_entrar_na_voz`, Edge Function `livekit-token` e `lib/voz.ts`.
+**Feito:** projeto criado no LiveKit Cloud (`wss://discorddacupula-ee16cwrf.livekit.cloud`; o endereço não é segredo). No **PR #8** (depende do #6): função do banco `pode_entrar_na_voz`, Edge Function `livekit-token` e `lib/voz.ts`.
 **Decidido:**
 - Sala do LiveKit = id do canal de voz. Identidade na chamada = id do usuário no Supabase; nome = nome do perfil.
 - O passe vale 1 hora e só para aquela sala. A chave secreta do LiveKit fica **só** nos segredos do Supabase (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`), nunca no app nem no Git.
