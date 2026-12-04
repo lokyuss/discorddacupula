@@ -94,7 +94,8 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [x] ~~Limitar `canPublishSources` e desligar `canPublishData` no passe do LiveKit~~ (PR da Etapa 5 parte 2; precisa publicar a função de novo).
 - [x] ~~Tirar da sala de voz quem sai do servidor~~ (2026-12-04, migration `20261204004000_tirar_da_voz` + função `tirar-da-voz`).
 - [x] ~~Aplicar a migration `20261204004000_tirar_da_voz`, criar os segredos, publicar `tirar-da-voz` e de novo a `livekit-token`~~ (2026-12-04; teste sem segredo deu 401).
-- [ ] Testar que sair do servidor gera aviso 200 em `net._http_response` (teste b do passo a passo).
+- [x] ~~Testar que sair do servidor gera aviso 200 em `net._http_response`~~ (2026-12-04, deu 200 com `ok: true`).
+- [ ] Teste real com duas contas na mesma chamada: quem sai do servidor cai da chamada na hora (quando a tela da chamada existir).
 - [ ] Presença privada: pôr `private: true` no canal de `lib/presenca.ts` quando a política do lokyuss (Realtime Authorization) estiver pronta. Combinar juntos.
 - [x] ~~`backgroundColor` da janela (`src/main/index.ts`) para `#0b0b0c` (paleta Meia-Noite)~~ (já estava no código; conferido em 2026-12-03).
 - [x] ~~Aplicar a migration `20261204003000_mensagens_ricas` no Supabase~~ (conferido em 2026-12-03: coluna `anexos`, tabela `reacoes`, bucket `anexos` e gatilhos existem).

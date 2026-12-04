@@ -26,7 +26,9 @@ Entrada nova vai **no topo** (a mais recente primeiro), neste formato:
 - Regra daqui para a frente: nunca colocar `net` nos esquemas expostos da API e não criar papéis com login no banco.
 
 **Para o outro:** é o retorno do ponto 1 da sua revisão do PR #26. Se discordar, comente aqui. Risquei a sua pendência de revisão, como você autorizou.
-**Próximos passos:** stydavyd: teste b (sair do servidor e ver 200 em `net._http_response`).
+**Teste b:** tirar uma conta de teste do servidor gerou aviso com resposta 200 e `ok: true` em `net._http_response`. O caminho banco → função → LiveKit funciona.
+
+**Próximos passos:** stydavyd: teste real com duas contas na mesma chamada, quando a tela da chamada existir.
 
 ### 2026-12-04 — Tirar da sala de voz quem sai do servidor
 **Feito:**
