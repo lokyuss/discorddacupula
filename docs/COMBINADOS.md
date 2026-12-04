@@ -99,6 +99,19 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 
 ## Entradas
 
+### 2026-12-03 — lokyuss (com o Claude) — Etapa 3 (interface)
+**Feito:** telas de servidores e canais na branch `etapa3-telas-de-servidores` (PR para o stydavyd revisar). Testado de ponta a ponta com duas contas no Supabase real. **Etapa 3 marcada no `PLANO.md`.**
+- Barra com os servidores reais; tela de boas-vindas para quem não está em nenhum; botão "+" com "Criar servidor" e "Entrar com convite".
+- Canais reais separados em texto e voz; "+" de criar canal **só para o dono** (igual à política "dono cria canais").
+- Código de convite com botão "Copiar", embaixo do nome do servidor.
+- Canal selecionado fica destacado; o centro mostra "Em breve" (o chat é a Etapa 4).
+- Lista de membros real com `listarMembros` (já existia em `lib/membros.ts`), com ♛ para o dono; ainda sem status online (Etapa 6).
+- `features/layout/dadosDeExemplo.ts` apagado; componente novo `components/Janela.tsx` (janela reutilizável).
+- Nada em `lib/` foi alterado.
+
+**Para o outro:** revisar o PR. Ainda não uso `trocarCodigoConvite` nem `sairDoServidor` (fica para depois).
+**Próximos passos:** lokyuss: interface da Etapa 4 (chat); políticas da Etapa 6 e canal de presença privado.
+
 ### 2026-12-03 — lokyuss (com o Claude) — Revisão dos PRs #13 e #17 + correção no Electron
 **Feito:** revisão de segurança dos PRs **#13** (voz e tela) e **#17** (Etapa 6), que entraram no `main` sem revisão. Achei um problema importante no #13 e corrigi na branch `seguranca-navegacao-electron`, com PR para o stydavyd revisar:
 - **Problema:** a janela do app podia trocar para um site de fora (ex.: um link clicado no chat). Esse site carregaria com acesso a `window.cupula` e poderia pegar miniaturas (fotos) das telas do usuário.
