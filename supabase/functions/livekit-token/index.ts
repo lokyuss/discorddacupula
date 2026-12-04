@@ -12,7 +12,7 @@
 //
 // Revisão de segurança: lokyuss (PLANO.md, seção 3).
 import { createClient } from 'npm:@supabase/supabase-js@2'
-import { AccessToken } from 'npm:livekit-server-sdk@2'
+import { AccessToken, TrackSource } from 'npm:livekit-server-sdk@2'
 
 const cabecalhosCors = {
   'Access-Control-Allow-Origin': '*',
@@ -85,9 +85,11 @@ Deno.serve(async (req: Request) => {
   passe.addGrant({
     room: canalId,
     roomJoin: true,
-    canPublish: true, // microfone e tela
+    canPublish: true,
+    // Só microfone, tela e som da tela (sem câmera), como pediu a revisão de segurança.
+    canPublishSources: [TrackSource.MICROPHONE, TrackSource.SCREEN_SHARE, TrackSource.SCREEN_SHARE_AUDIO],
     canSubscribe: true, // ouvir e ver os outros
-    canPublishData: true
+    canPublishData: false // o app não usa mensagens de dados pelo LiveKit
   })
 
   return responder({ url: livekitUrl, token: await passe.toJwt() })
