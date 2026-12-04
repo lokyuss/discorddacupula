@@ -4,10 +4,12 @@ type JanelaProps = {
   titulo: string
   aoFechar: () => void
   children: ReactNode
+  /** Janela mais larga (ex.: escolha de tela com miniaturas). */
+  larga?: boolean
 }
 
 // Janela por cima do app (fecha clicando fora, no ✕ ou com Esc).
-export default function Janela({ titulo, aoFechar, children }: JanelaProps) {
+export default function Janela({ titulo, aoFechar, children, larga = false }: JanelaProps) {
   useEffect(() => {
     function tecla(e: KeyboardEvent) {
       if (e.key === 'Escape') aoFechar()
@@ -21,7 +23,7 @@ export default function Janela({ titulo, aoFechar, children }: JanelaProps) {
       <div
         role="dialog"
         aria-label={titulo}
-        className="w-full max-w-sm rounded-lg bg-fundo-medio p-6 shadow-xl"
+        className={`w-full ${larga ? 'max-w-2xl' : 'max-w-sm'} rounded-lg bg-fundo-medio p-6 shadow-xl`}
         onClick={(e) => e.stopPropagation()}
       >
         <div className="mb-4 flex items-center justify-between">

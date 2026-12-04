@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { Canal } from '../lib/canais'
+import type { Participante } from '../lib/voz'
 
 type ListaDeCanaisProps = {
   nomeDoServidor: string
@@ -14,6 +15,8 @@ type ListaDeCanaisProps = {
   topo?: ReactNode
   /** O que vai embaixo da lista (ex.: o painel do usuário). */
   rodape?: ReactNode
+  /** Quem está na chamada de voz em que o usuário está (aparece embaixo desse canal). */
+  emVoz?: { canalId: string; participantes: Participante[] }
 }
 
 // Coluna com os canais de texto (#) e de voz (🔊) do servidor.
@@ -25,7 +28,8 @@ export default function ListaDeCanais({
   aoEscolher,
   aoClicarCriarCanal,
   topo,
-  rodape
+  rodape,
+  emVoz
 }: ListaDeCanaisProps) {
   const canaisDeTexto = (canais ?? []).filter((canal) => canal.tipo === 'texto')
   const canaisDeVoz = (canais ?? []).filter((canal) => canal.tipo === 'voz')
@@ -44,6 +48,29 @@ export default function ListaDeCanais({
           <span className="w-4 shrink-0 text-center">{canal.tipo === 'texto' ? '#' : '🔊'}</span>
           <span className="truncate">{canal.nome}</span>
         </button>
+        {emVoz?.canalId === canal.id && emVoz.participantes.length > 0 && (
+          <ul className="mb-1 ml-8">
+            {emVoz.participantes.map((p) => (
+              <li key={p.id} className="flex items-center gap-1.5 py-0.5 text-sm text-texto-apagado">
+                <span
+                  className={`h-2 w-2 shrink-0 rounded-full ${p.falando ? 'bg-online' : 'bg-borda'}`}
+                  title={p.falando ? 'Falando' : undefined}
+                />
+                <span className={`truncate ${p.falando ? 'text-texto' : ''}`}>{p.nome}</span>
+                {p.compartilhandoTela && (
+                  <span title="Compartilhando a tela" aria-label="Compartilhando a tela" className="text-destaque-texto">
+                    🖥
+                  </span>
+                )}
+                {!p.microfoneLigado && (
+                  <span title="Microfone desligado" aria-label="Microfone desligado" className="text-xs">
+                    🔇
+                  </span>
+                )}
+              </li>
+            ))}
+          </ul>
+        )}
       </li>
     )
   }

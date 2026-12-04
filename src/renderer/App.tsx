@@ -10,6 +10,7 @@ import Aviso from './features/auth/Aviso'
 import TelaDeBoasVindas from './features/servidores/TelaDeBoasVindas'
 import FormularioDeServidor from './features/servidores/FormularioDeServidor'
 import AreaDoServidor from './features/servidores/AreaDoServidor'
+import { useChamada } from './features/voz/useChamada'
 import { buscarPerfil, type Perfil } from './lib/perfis'
 import { listarMeusServidores, type Servidor } from './lib/servidores'
 
@@ -23,6 +24,8 @@ export default function App() {
   const [erroServidores, setErroServidores] = useState('')
   const [servidorAtivoId, setServidorAtivoId] = useState<string | null>(null)
   const [janelaDoMais, setJanelaDoMais] = useState(false)
+  const voz = useChamada()
+  const sairDaVoz = voz.sair
 
   const usuarioId = usuario?.id
   useEffect(() => {
@@ -52,6 +55,13 @@ export default function App() {
       ativo = false
     }
   }, [usuarioId])
+
+  // Ao sair da conta (ou trocar de conta), sai da chamada de voz.
+  useEffect(() => {
+    return () => {
+      void sairDaVoz()
+    }
+  }, [usuarioId, sairDaVoz])
 
   if (usuario === undefined) return <TelaDeCarregando />
   if (usuario === null) return <TelasDeConta />
@@ -120,6 +130,7 @@ export default function App() {
         souDono={servidorAtivo.donoId === usuario.id}
         painel={painel}
         eu={{ id: usuario.id, nome: perfil?.nome ?? usuario.email, avatarUrl: perfil?.avatarUrl ?? null }}
+        voz={voz}
       />
       {janelaDoMais && (
         <Janela titulo="Adicionar servidor" aoFechar={() => setJanelaDoMais(false)}>
