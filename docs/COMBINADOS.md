@@ -64,7 +64,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [ ] Etapa 5, parte 2: ao ligar o LiveKit, adicionar `wss://*.livekit.cloud` (e `https://*.livekit.cloud`) no `connect-src` da CSP do `index.html` e avisar o lokyuss.
 - [ ] Convidar o lokyuss para o projeto no Supabase (papel Developer).
 - [x] ~~Criar o projeto no LiveKit Cloud (Etapa 5)~~ (feito 20:36).
-- [ ] Colocar os segredos do LiveKit no Supabase e publicar a função `livekit-token`.
+- [x] ~~Colocar os segredos do LiveKit no Supabase e publicar a função `livekit-token`~~ (2026-12-03). Ainda não testada de verdade: o teste (membro recebe o passe, quem não é membro 403, deslogado 401) entra junto com a parte 2 da Etapa 5.
 - [x] ~~Aplicar a migration `20261203235500_pode_entrar_na_voz`~~ (2026-12-03).
 - [x] ~~Aplicar no Supabase as políticas do PR #9~~ (2026-12-03).
 - [x] ~~Corrigir o `gerar_codigo_convite` (7º caractere)~~ (PR #10, aplicado no Supabase em 2026-12-03).
