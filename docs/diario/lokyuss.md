@@ -16,6 +16,26 @@ Entrada nova vai **no topo** (a mais recente primeiro), neste formato:
 
 ## Entradas
 
+### 2026-12-03 — Revisão de segurança do PR #26 (tirar da voz quem sai do servidor)
+**Feito:** revisei e **aprovei** o PR #26 do stydavyd no GitHub. Nada grave: as funções novas seguem o padrão (`security definer`, `search_path = ''`, sem `execute` para o app), o segredo da `tirar-da-voz` é comparado do jeito seguro e fica fora do Git, e o passe de 10 minutos não quebra a tela da chamada. Não há conflito entre o #26 e o #27.
+**Para o outro:**
+- Conferir no SQL Editor que `authenticated` não lê `net.http_request_queue` nem executa `net.http_post` (comando no comentário da revisão). Se der `true`, me avise.
+- Com mais de 200 canais de voz num servidor, o aviso é recusado inteiro (improvável; melhorar no futuro).
+- A janela de até 10 minutos com passe antigo ficou aceita.
+
+**Próximos passos:** riscar no `COMBINADOS.md` a pendência "Revisar a segurança de tirar da voz…" quando o #26 entrar no `main` (se o stydavyd não riscar antes).
+
+### 2026-12-03 — Etapa 5 (tela da chamada)
+**Feito:** tela da chamada de voz na branch `etapa5-tela-da-chamada` (PR para o stydavyd revisar), em `src/renderer/features/voz/`: lista de participantes (com quem está falando), mutar o microfone, compartilhar tela com áudio (escolhendo tela ou janela), ver a tela dos outros e tela cheia. Usa só as funções de `lib/voz.ts`; nada em `lib/` foi alterado. **Testado junto com o stydavyd e funcionou. Etapa 5 marcada no `PLANO.md`.**
+**Decidido / aprendido:** o erro que apareceu no teste **não era do código**. A causa era o **PowerShell aberto como administrador** com o **projeto dentro de `C:\Windows\System32`** (é a pasta onde o PowerShell de administrador abre por padrão). Regra para os dois:
+- Abrir o PowerShell **normal** (sem "Executar como administrador").
+- Deixar o projeto numa pasta do usuário, por exemplo `C:\Users\<seu-nome>\Projetos\discorddacupula`. Se já clonou no System32, clone de novo no lugar certo e apague a cópia antiga.
+
+**Para o outro:** revisar e fazer o merge do PR da Etapa 5. Se o seu projeto estiver no System32 ou você usa o PowerShell como administrador, mude conforme acima.
+**Próximos passos:**
+- stydavyd: revisar/merge do PR da Etapa 5.
+- lokyuss: revisar a segurança da captura de tela (`src/main/compartilharTela.ts`, `src/preload/`) e a CSP; políticas da Etapa 6.
+
 ### 2026-12-03 — Etapa 4 (interface do chat)
 **Feito:** chat em tempo real na branch `etapa4-telas-do-chat` (PR para o stydavyd revisar), em `src/renderer/features/chat/`. Testado de ponta a ponta com duas contas conversando ao mesmo tempo. **Etapa 4 marcada no `PLANO.md`.**
 - Histórico com avatar, nome e hora; mensagens do mesmo autor com até 5 minutos de diferença ficam agrupadas; separador "Hoje" / "Ontem" / data.

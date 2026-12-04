@@ -33,7 +33,7 @@ Gerenciador de pacotes: **npm**. Versão do Node: **LTS atual**.
 - [x] **Etapa 2 — Contas**: cadastro, login e logout (Supabase Auth); perfil com nome e avatar.
 - [x] **Etapa 3 — Servidores e canais**: criar servidor, convidar por código, entrar, criar canais de **texto e de voz**.
 - [x] **Etapa 4 — Chat em tempo real**: enviar e receber mensagens ao vivo (Supabase Realtime), histórico com rolagem.
-- [ ] **Etapa 5 — Voz e tela** ⭐: canais de voz com LiveKit, mutar, compartilhar tela com áudio, para até ~20 pessoas.
+- [x] **Etapa 5 — Voz e tela** ⭐: canais de voz com LiveKit, mutar, compartilhar tela com áudio, para até ~20 pessoas.
 - [ ] **Etapa 6 — Social**: lista de membros, status online/ausente, amigos e mensagens diretas.
 - [ ] **Etapa 7 — Mensagens ricas**: imagens e arquivos, reações com emoji, editar/apagar, menções (@).
 - [ ] **Etapa 8 — Distribuição**: instalador para Windows, ícone, atualização automática.
