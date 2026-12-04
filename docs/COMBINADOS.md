@@ -78,7 +78,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [ ] Segurança da Etapa 7: políticas de `reacoes`, do bucket `anexos`, editar/apagar mensagens e permissão da coluna `anexos` (sugestões no diário do stydavyd).
 - [x] ~~Rodar `npm install` e commitar o `package-lock.json` atualizado~~ (2026-12-03, PR da branch `seguranca-navegacao-electron`).
 - [ ] Revisar a segurança da captura de tela (`src/main/compartilharTela.ts` e `src/preload/`) e a mudança na CSP.
-- [ ] Tela da chamada de voz (Etapa 5), usando as funções de `lib/voz.ts`.
+- [x] ~~Tela da chamada de voz (Etapa 5), usando as funções de `lib/voz.ts`~~ (2026-12-03, branch `etapa5-tela-da-chamada`; testada com o stydavyd).
 - [ ] Políticas da Etapa 6: `amizades`, `conversas` e `mensagens_diretas` (sugestões na entrada da Etapa 6) e decidir sobre o canal de presença.
 
 **stydavyd**
