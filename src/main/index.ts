@@ -2,6 +2,7 @@
 import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'path'
 import { prepararCompartilhamentoDeTela } from './compartilharTela'
+import { ehEnderecoDoApp } from './enderecoDoApp'
 
 function criarJanela(): void {
   const janela = new BrowserWindow({
@@ -26,6 +27,19 @@ function criarJanela(): void {
     if (url.startsWith('https://')) shell.openExternal(url)
     return { action: 'deny' }
   })
+
+  // Segurança: a janela do app nunca sai do app. Um link clicado (ex.: numa mensagem)
+  // abre no navegador; um site de fora nunca carrega aqui com acesso à ponte window.cupula.
+  janela.webContents.on('will-navigate', (evento, url) => {
+    if (ehEnderecoDoApp(url)) return
+    evento.preventDefault()
+    if (url.startsWith('https://')) shell.openExternal(url)
+  })
+  janela.webContents.on('will-redirect', (evento, url) => {
+    if (!ehEnderecoDoApp(url)) evento.preventDefault()
+  })
+  // Nada de <webview> (uma "janela dentro da janela" que poderia carregar sites).
+  janela.webContents.on('will-attach-webview', (evento) => evento.preventDefault())
 
   if (process.env['ELECTRON_RENDERER_URL']) {
     janela.loadURL(process.env['ELECTRON_RENDERER_URL'])

@@ -76,7 +76,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [x] ~~Revisar as funções `security definer` e a Edge Function `livekit-token`~~ (2026-12-03; resultado nas entradas do lokyuss abaixo).
 - [ ] Testar as políticas no Supabase (depende do convite do stydavyd).
 - [ ] Configurar o Supabase Auth (confirmação de e-mail, regras de senha).
-- [ ] Rodar `npm install` e commitar o `package-lock.json` atualizado (entrou `livekit-client` no `package.json`; o Claude do stydavyd não tem internet para instalar).
+- [x] ~~Rodar `npm install` e commitar o `package-lock.json` atualizado~~ (2026-12-03, PR da branch `seguranca-navegacao-electron`).
 - [ ] Revisar a segurança da captura de tela (`src/main/compartilharTela.ts` e `src/preload/`) e a mudança na CSP.
 - [ ] Tela da chamada de voz (Etapa 5), usando as funções de `lib/voz.ts`.
 - [ ] Políticas da Etapa 6: `amizades`, `conversas` e `mensagens_diretas` (sugestões na entrada da Etapa 6) e decidir sobre o canal de presença.
@@ -98,6 +98,23 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 **Já aplicado no Supabase:** todas as migrations até `20261204001000_corrige_codigo_convite` (perfis, servidores e canais, mensagens, pode_entrar_na_voz, as 3 de políticas e a correção do convite).
 
 ## Entradas
+
+### 2026-12-03 — lokyuss (com o Claude) — Revisão dos PRs #13 e #17 + correção no Electron
+**Feito:** revisão de segurança dos PRs **#13** (voz e tela) e **#17** (Etapa 6), que entraram no `main` sem revisão. Achei um problema importante no #13 e corrigi na branch `seguranca-navegacao-electron`, com PR para o stydavyd revisar:
+- **Problema:** a janela do app podia trocar para um site de fora (ex.: um link clicado no chat). Esse site carregaria com acesso a `window.cupula` e poderia pegar miniaturas (fotos) das telas do usuário.
+- **Correção:** `src/main/enderecoDoApp.ts` (novo) diz se um endereço é do próprio app. `src/main/index.ts` bloqueia trocar de página (`will-navigate`, `will-redirect`) e `<webview>`; links `https://` abrem no navegador. `src/main/compartilharTela.ts`: `pedidoDoApp` e o pedido de captura agora também conferem se vieram do endereço do app.
+- `npm install` feito e `package-lock.json` atualizado (com `livekit-client`).
+
+**Para o outro:**
+- **Mexi em `src/main/` (arquivos seus)**, só para essa correção. Por favor, revise o PR.
+- **Por favor, não faça merge sem a revisão do outro** (PLANO.md, seção 6). Os PRs #13, #15, #16 e #17 entraram sem aprovação.
+- #17 está OK: tabelas com RLS ligado e sem políticas; as 6 funções `security definer` com `search_path` fixo e bloqueadas para `anon`.
+- **Problema no #17, a corrigir juntos:** o canal `presenca:geral` é público. Qualquer um com a chave anon vê quem está online, e dá para se anunciar com o id de outra pessoa. Correção: Realtime Authorization (canal privado). A política fica comigo; em `lib/presenca.ts` entra `private: true`, combinado com você.
+- Sugestão: `backgroundColor` da janela (`src/main/index.ts`) ainda é `#0f1115`; na paleta nova seria `#0b0b0c`.
+
+**Próximos passos:**
+- lokyuss: políticas de `amizades`, `conversas`, `mensagens_diretas` e do canal de presença privado.
+- stydavyd: revisar o PR desta correção.
 
 ### 2026-12-03 — lokyuss (com o Claude) — Nova paleta: Meia-Noite
 **Feito:** troca da paleta **Noite Âmbar** pela **Meia-Noite** (fundos pretos, destaque azul), na branch `troca-de-cores`. Essa branch foi feita **em cima do PR #15**, para mudar também as cores das telas de conta.
