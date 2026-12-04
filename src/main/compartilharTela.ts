@@ -13,15 +13,24 @@
 import { BrowserWindow, desktopCapturer, ipcMain, session } from 'electron'
 import type { DesktopCapturerSource, IpcMainInvokeEvent } from 'electron'
 import { CANAIS_IPC, type FonteDeTela } from '../preload/api'
+import { ehEnderecoDoApp } from './enderecoDoApp'
 
 const VALIDADE_DA_ESCOLHA_MS = 60_000
 
 let ultimasFontes = new Map<string, DesktopCapturerSource>()
 let escolha: { fonte: DesktopCapturerSource; ate: number } | null = null
 
+// Só aceita pedidos da janela principal do app, do quadro principal, E vindos do
+// endereço do próprio app (nunca de um site de fora que tenha sido carregado).
 function pedidoDoApp(evento: IpcMainInvokeEvent): boolean {
   const janela = BrowserWindow.fromWebContents(evento.sender)
-  return janela !== null && evento.senderFrame === evento.sender.mainFrame
+  const quadro = evento.senderFrame
+  return (
+    janela !== null &&
+    quadro !== null &&
+    quadro === evento.sender.mainFrame &&
+    ehEnderecoDoApp(quadro.url)
+  )
 }
 
 async function listarFontes(evento: IpcMainInvokeEvent): Promise<FonteDeTela[]> {
@@ -55,9 +64,15 @@ export function prepararCompartilhamentoDeTela(): void {
   ipcMain.handle(CANAIS_IPC.listarFontes, listarFontes)
   ipcMain.handle(CANAIS_IPC.escolherFonte, escolherFonte)
 
-  session.defaultSession.setDisplayMediaRequestHandler((_pedido, responder) => {
+  session.defaultSession.setDisplayMediaRequestHandler((pedido, responder) => {
     const atual = escolha
     escolha = null // usa uma vez só
+
+    // Recusa se o pedido não vier da interface do próprio app.
+    if (!pedido.frame || !ehEnderecoDoApp(pedido.frame.url)) {
+      responder({})
+      return
+    }
 
     if (!atual || Date.now() > atual.ate) {
       // Sem escolha válida: recusa. A interface deve chamar escolherFonte antes.
