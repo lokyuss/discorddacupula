@@ -65,12 +65,12 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [ ] Convidar o lokyuss para o projeto no Supabase (papel Developer).
 - [x] ~~Criar o projeto no LiveKit Cloud (Etapa 5)~~ (feito 20:36).
 - [ ] Colocar os segredos do LiveKit no Supabase e publicar a função `livekit-token`.
-- [ ] Aplicar a migration `20261203235500_pode_entrar_na_voz`.
-- [ ] Depois do merge do PR #9, aplicar no Supabase, na ordem: `20261204000000_politicas_perfis`, `20261204000100_politicas_servidores_e_canais`, `20261204000200_politicas_mensagens`.
-- [ ] (Pequeno) `gerar_codigo_convite`: o 7º caractere usa o byte 6 do UUID, que tem a versão fixa ("4"), então só sai de metade do alfabeto. Corrigir numa migration nova.
+- [x] ~~Aplicar a migration `20261203235500_pode_entrar_na_voz`~~ (2026-12-03).
+- [x] ~~Aplicar no Supabase as políticas do PR #9~~ (2026-12-03).
+- [x] ~~Corrigir o `gerar_codigo_convite` (7º caractere)~~ (PR #10, aplicado no Supabase em 2026-12-03).
 - [ ] Sugestões do lokyuss para o passe do LiveKit (revisão do PR #8): limitar `canPublishSources` a microfone, tela e áudio da tela; desligar `canPublishData` se não for usado; tirar da sala quem sai do servidor (mais para frente).
 
-**Já aplicado no Supabase:** `20261203230000_cria_perfis`, `20261203233000_cria_servidores_e_canais`, `20261203234500_cria_mensagens`.
+**Já aplicado no Supabase:** todas as migrations até `20261204001000_corrige_codigo_convite` (perfis, servidores e canais, mensagens, pode_entrar_na_voz, as 3 de políticas e a correção do convite).
 
 ## Entradas
 
