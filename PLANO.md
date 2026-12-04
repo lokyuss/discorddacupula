@@ -103,7 +103,8 @@ cupula/
 ├── PLANO.md            ← este arquivo
 ├── CLAUDE.md           ← regras curtas para o Claude
 ├── docs/
-│   └── COMBINADOS.md   ← diário: o que cada um fez, decidiu e deixou pendente
+│   ├── COMBINADOS.md   ← funções combinadas de lib/ e pendências dos dois
+│   └── diario/         ← diário de cada um (lokyuss.md e stydavyd.md)
 ├── src/
 │   ├── main/           ← processo principal do Electron (janela, sistema)
 │   ├── preload/        ← ponte segura entre Electron e interface
@@ -138,7 +139,7 @@ cupula/
 5. O outro dá uma olhada e aprova; depois faz o merge no `main`.
 6. Ninguém faz commit direto no `main`.
 7. Ao terminar uma etapa, marque o `[x]` neste arquivo.
-8. **No fim de cada sessão**, anote em `docs/COMBINADOS.md` o que foi feito, decidido e o que ficou pendente. Os dois Claudes não conversam entre si; esse diário é como um sabe o que o outro fez.
+8. **No fim de cada sessão**, anote no seu diário (`docs/diario/<seu-usuario>.md`) o que foi feito, decidido e o que ficou pendente; pendências vão no `docs/COMBINADOS.md`. Os dois Claudes não conversam entre si; esse diário é como um sabe o que o outro fez.
 
 **Para não pisar no pé um do outro:** evitem mexer nos mesmos arquivos ao mesmo tempo. Se precisarem, avisem antes.
 
