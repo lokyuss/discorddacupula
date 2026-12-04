@@ -22,13 +22,15 @@ Entrada nova vai **no topo** (a mais recente primeiro), neste formato:
 - **`livekit-token` testada de verdade** com curl no Supabase: membro do servidor recebe 200 com `url` e `token`; quem não é membro recebe 403; quem não está logado recebe 401.
 - **Migration `20261204003000_mensagens_ricas`:** conferido que já está aplicada no Supabase (coluna `anexos`, tabela `reacoes`, bucket `anexos` e gatilhos existem).
 - `backgroundColor` da janela já era `#0b0b0c`; pendência riscada.
+- O lokyuss já está no projeto do Supabase; pendência do convite riscada.
 
 **Para o outro:**
+- Você já está no Supabase, então dá para testar as políticas lá.
 - A parte do servidor da voz está pronta e testada. Falta a tela da chamada para o teste com dois PCs.
 - Com a migration da Etapa 7 aplicada, arquivos, reações e editar/apagar só dependem das suas políticas (sugestões na entrada da Etapa 7).
 - Para rodar os testes do banco no seu PC, veja o comentário no topo de `supabase/testes/rodar.sh`.
 
-**Próximos passos:** stydavyd: convidar o lokyuss no Supabase; presença privada quando a política estiver pronta. lokyuss: tela da chamada, políticas das Etapas 6 e 7.
+**Próximos passos:** stydavyd: presença privada quando a política estiver pronta; mais para frente, tirar da sala de voz quem sai do servidor. lokyuss: tela da chamada, políticas das Etapas 6 e 7.
 
 ### 2026-12-03 — Etapa 7 (back-end): arquivos, reações, editar e apagar
 **Feito:** migration `20261204003000_mensagens_ricas.sql`, `lib/anexos.ts`, `lib/reacoes.ts`, e `lib/mensagens.ts` e `lib/conversas.ts` atualizados (tabela no `COMBINADOS.md`). Testado num PostgreSQL local com imitação do Storage.

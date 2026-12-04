@@ -84,7 +84,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 **stydavyd**
 - [x] ~~Revisar o PR #7 (esqueleto)~~ (merge feito).
 - [x] ~~Liberar o LiveKit na CSP do `index.html`~~ (PR da Etapa 5 parte 2; aviso ao lokyuss abaixo).
-- [ ] Convidar o lokyuss para o projeto no Supabase (papel Developer).
+- [x] ~~Convidar o lokyuss para o projeto no Supabase (papel Developer)~~ (feito; conferido em 2026-12-03).
 - [x] ~~Criar o projeto no LiveKit Cloud (Etapa 5)~~ (feito 20:36).
 - [x] ~~Colocar os segredos do LiveKit no Supabase e publicar a função `livekit-token`~~ (2026-12-03). Testada em 2026-12-03 com curl: membro 200 com passe, quem não é membro 403, deslogado 401.
 - [x] ~~Aplicar a migration `20261203235500_pode_entrar_na_voz`~~ (2026-12-03).
