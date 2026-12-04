@@ -16,6 +16,14 @@ Entrada nova vai **no topo** (a mais recente primeiro), neste formato:
 
 ## Entradas
 
+### 2026-12-03 — Revisão do PR #24 (testes automáticos)
+**Feito:** **PR #24** do stydavyd aprovado (testes automáticos do banco e do TypeScript no GitHub + `backgroundColor` `#0b0b0c`). O workflow não usa segredos e roda com `pull_request`; os testes cobrem as regras de segurança das Etapas 2 a 6.
+**Para o outro:**
+- O workflow ainda **não tinha rodado nenhuma vez** no GitHub (sem checks no PR). Depois do merge, confira se aparece ✓ na `main`.
+- Sugestão: `permissions: contents: read` no `testes.yml`.
+
+**Próximos passos:** lokyuss: ao escrever as políticas da Etapa 6, acrescentar as verificações delas no `supabase/testes/1_fluxo.sql`.
+
 ### 2026-12-03 — Etapa 4 (interface do chat)
 **Feito:** chat em tempo real na branch `etapa4-telas-do-chat` (PR para o stydavyd revisar), em `src/renderer/features/chat/`. Testado de ponta a ponta com duas contas conversando ao mesmo tempo. **Etapa 4 marcada no `PLANO.md`.**
 - Histórico com avatar, nome e hora; mensagens do mesmo autor com até 5 minutos de diferença ficam agrupadas; separador "Hoje" / "Ontem" / data.
