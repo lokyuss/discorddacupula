@@ -115,7 +115,12 @@ export default function App() {
         aoEscolher={setServidorAtivoId}
         aoClicarMais={() => setJanelaDoMais(true)}
       />
-      <AreaDoServidor servidor={servidorAtivo} souDono={servidorAtivo.donoId === usuario.id} painel={painel} />
+      <AreaDoServidor
+        servidor={servidorAtivo}
+        souDono={servidorAtivo.donoId === usuario.id}
+        painel={painel}
+        eu={{ id: usuario.id, nome: perfil?.nome ?? usuario.email, avatarUrl: perfil?.avatarUrl ?? null }}
+      />
       {janelaDoMais && (
         <Janela titulo="Adicionar servidor" aoFechar={() => setJanelaDoMais(false)}>
           <FormularioDeServidor aoConcluir={aoEntrarEmServidor} />
