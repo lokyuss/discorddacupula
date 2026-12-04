@@ -1,6 +1,7 @@
 // Processo principal do Electron: cria a janela do app.
 import { app, BrowserWindow, shell } from 'electron'
 import { join } from 'path'
+import { prepararCompartilhamentoDeTela } from './compartilharTela'
 
 function criarJanela(): void {
   const janela = new BrowserWindow({
@@ -34,6 +35,7 @@ function criarJanela(): void {
 }
 
 app.whenReady().then(() => {
+  prepararCompartilhamentoDeTela()
   criarJanela()
   app.on('activate', () => {
     if (BrowserWindow.getAllWindows().length === 0) criarJanela()
