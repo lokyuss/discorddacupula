@@ -1,10 +1,19 @@
-// Etapa 6 — Mensagens diretas (DM).
+// Etapas 6 e 7 — Mensagens diretas (DM).
 // Dá para conversar com amigos ou com quem está num servidor com você.
 // Funciona como o chat dos canais (lib/mensagens.ts), mas numa conversa entre duas pessoas.
 // ATENÇÃO: listar, ler e enviar dependem das políticas de "conversas" e
 // "mensagens_diretas" (parte do lokyuss). Abrir conversa funciona antes delas.
 import { supabase } from './supabase'
-import { LIMITE_PADRAO, type Mensagem } from './mensagens'
+import {
+  _apagar,
+  _editar,
+  _enviar,
+  _listar,
+  _ouvir,
+  type Mensagem,
+  type Onde,
+  type OuvintesDeMensagens
+} from './mensagens'
 
 export type { Mensagem }
 
@@ -20,19 +29,9 @@ type LinhaConversa = {
   a: LinhaPerfil | null
   b: LinhaPerfil | null
 }
-type LinhaMensagem = {
-  id: string
-  conversa_id: string
-  conteudo: string
-  criado_em: string
-  editado_em: string | null
-  autor: LinhaPerfil | null
-}
 
 const COLUNAS_CONVERSA =
   'id, a:perfis!conversas_usuario_a_fkey ( id, nome, avatar_url ), b:perfis!conversas_usuario_b_fkey ( id, nome, avatar_url )'
-const COLUNAS_MENSAGEM =
-  'id, conversa_id, conteudo, criado_em, editado_em, autor:perfis ( id, nome, avatar_url )'
 
 async function meuId(): Promise<string> {
   const { data } = await supabase.auth.getSession()
@@ -45,20 +44,6 @@ function paraConversa(linha: LinhaConversa, eu: string): Conversa | null {
   if (!linha.a || !linha.b) return null
   const outro = linha.a.id === eu ? linha.b : linha.a
   return { id: linha.id, com: { id: outro.id, nome: outro.nome, avatarUrl: outro.avatar_url } }
-}
-
-// Mensagem direta usa o mesmo formato de Mensagem do chat; canalId = id da conversa.
-function paraMensagem(linha: LinhaMensagem): Mensagem {
-  return {
-    id: linha.id,
-    canalId: linha.conversa_id,
-    conteudo: linha.conteudo,
-    criadoEm: linha.criado_em,
-    editadoEm: linha.editado_em,
-    autor: linha.autor
-      ? { id: linha.autor.id, nome: linha.autor.nome, avatarUrl: linha.autor.avatar_url }
-      : null
-  }
 }
 
 /** Abre (ou cria) a conversa direta com alguém. */
@@ -93,69 +78,50 @@ export async function listarConversas(): Promise<Conversa[]> {
     .filter((c): c is Conversa => c !== null)
 }
 
+const naConversa = (conversaId: string): Onde => ({
+  tabela: 'mensagens_diretas',
+  coluna: 'conversa_id',
+  id: conversaId
+})
+
 /** Histórico da conversa, da mais antiga para a mais nova (igual a listarMensagens). */
 export async function listarMensagensDiretas(
   conversaId: string,
   opcoes: { antesDe?: string; limite?: number } = {}
 ): Promise<Mensagem[]> {
-  const limite = opcoes.limite ?? LIMITE_PADRAO
-  let consulta = supabase
-    .from('mensagens_diretas')
-    .select(COLUNAS_MENSAGEM)
-    .eq('conversa_id', conversaId)
-  if (opcoes.antesDe) consulta = consulta.lt('criado_em', opcoes.antesDe)
-
-  const { data, error } = await consulta.order('criado_em', { ascending: false }).limit(limite)
-  if (error) throw new Error(`Erro ao carregar mensagens: ${error.message}`)
-  return ((data ?? []) as unknown as LinhaMensagem[]).map(paraMensagem).reverse()
+  return _listar(naConversa(conversaId), opcoes)
 }
 
-/** Envia uma mensagem direta. Ela também chega por `ouvirMensagensDiretas` (use o id para não duplicar). */
-export async function enviarMensagemDireta(conversaId: string, texto: string): Promise<Mensagem> {
-  const conteudo = texto.trim()
-  if (conteudo.length < 1) throw new Error('A mensagem está vazia.')
-  if (conteudo.length > 2000) throw new Error('A mensagem pode ter no máximo 2000 caracteres.')
-
-  const { data, error } = await supabase
-    .from('mensagens_diretas')
-    .insert({ conversa_id: conversaId, conteudo })
-    .select(COLUNAS_MENSAGEM)
-    .single()
-  if (error) throw new Error(`Erro ao enviar mensagem: ${error.message}`)
-  return paraMensagem(data as unknown as LinhaMensagem)
+/** Envia texto e/ou arquivos. Também chega por `ouvirMensagensDiretas` (use o id para não duplicar). */
+export async function enviarMensagemDireta(
+  conversaId: string,
+  texto: string,
+  arquivos: File[] = []
+): Promise<Mensagem> {
+  return _enviar(naConversa(conversaId), texto, arquivos)
 }
 
-/** Mensagens novas da conversa, ao vivo. Devolve função para parar de ouvir. */
+/** Edita o texto de uma mensagem direta sua. */
+export async function editarMensagemDireta(mensagemId: string, texto: string): Promise<Mensagem> {
+  return _editar(naConversa(''), mensagemId, texto)
+}
+
+/** Apaga uma mensagem direta sua (e os arquivos dela). */
+export async function apagarMensagemDireta(mensagemId: string): Promise<void> {
+  return _apagar(naConversa(''), mensagemId)
+}
+
+/**
+ * Mensagens novas, editadas e apagadas da conversa, ao vivo.
+ * Aceita só uma função (mensagens novas) ou { aoChegar, aoEditar, aoApagar }.
+ * Devolve função para parar de ouvir.
+ */
 export function ouvirMensagensDiretas(
   conversaId: string,
-  aoChegar: (mensagem: Mensagem) => void
+  ouvintes: ((mensagem: Mensagem) => void) | OuvintesDeMensagens
 ): () => void {
-  const canal = supabase
-    .channel(`mensagens_diretas:${conversaId}`)
-    .on(
-      'postgres_changes',
-      {
-        event: 'INSERT',
-        schema: 'public',
-        table: 'mensagens_diretas',
-        filter: `conversa_id=eq.${conversaId}`
-      },
-      (evento: { new: { id?: string } }) => {
-        const id = evento.new.id
-        if (!id) return
-        void supabase
-          .from('mensagens_diretas')
-          .select(COLUNAS_MENSAGEM)
-          .eq('id', id)
-          .maybeSingle()
-          .then(({ data }) => {
-            if (data) aoChegar(paraMensagem(data as unknown as LinhaMensagem))
-          })
-      }
-    )
-    .subscribe()
-
-  return () => {
-    void supabase.removeChannel(canal)
-  }
+  return _ouvir(
+    naConversa(conversaId),
+    typeof ouvintes === 'function' ? { aoChegar: ouvintes } : ouvintes
+  )
 }

@@ -37,8 +37,13 @@ parâmetros? Atualize aqui.
 | `lib/canais.ts` | `listarCanais(servidorId)` | Canais de texto e voz, em ordem (filtre por `tipo`) | 3 |
 | `lib/canais.ts` | `criarCanal(servidorId, nome, tipo)` | Cria canal `'texto'` ou `'voz'` | 3 |
 | `lib/mensagens.ts` | `listarMensagens(canalId, { antesDe?, limite? })` | Histórico (50 por vez), da mais antiga para a mais nova; `antesDe` = `criadoEm` da mais antiga na tela, para carregar mais | 4 |
-| `lib/mensagens.ts` | `enviarMensagem(canalId, texto)` | Envia (até 2000 caracteres) e devolve a mensagem | 4 |
-| `lib/mensagens.ts` | `ouvirMensagens(canalId, aoChegar)` | Mensagens novas ao vivo; devolve função para parar de ouvir | 4 |
+| `lib/mensagens.ts` | `enviarMensagem(canalId, texto, arquivos?)` | Envia texto (até 2000) e/ou até 10 arquivos de 25 MB (`File[]`); devolve a mensagem | 4, 7 |
+| `lib/mensagens.ts` | `ouvirMensagens(canalId, aoChegar)` ou `ouvirMensagens(canalId, { aoChegar, aoEditar, aoApagar })` | Ao vivo: novas, editadas (troque pelo mesmo id) e apagadas (tire da tela) | 4, 7 |
+| `lib/mensagens.ts` | `editarMensagem(id, texto)` / `apagarMensagem(id)` | Só as suas; editada ganha `editadoEm` (mostre "(editado)"); apagar leva os arquivos junto | 7 |
+| `lib/mensagens.ts` | `Mensagem.anexos` / `Mensagem.reacoes` | Campos novos: `anexos` (`nome`, `tipo`, `tamanho`) e `reacoes` (`emoji`, `quantidade`, `euReagi`) | 7 |
+| `lib/anexos.ts` | `linkDoAnexo(anexo)`, `ehImagem(anexo)`, `tamanhoLegivel(bytes)` | Link de 1 hora para mostrar/baixar; se é imagem; "2,4 MB" | 7 |
+| `lib/reacoes.ts` | `alternarReacao(mensagemId, emoji, tipo?)` | Põe/tira a sua reação; `tipo` `'canal'` (padrão) ou `'conversa'` | 7 |
+| `lib/reacoes.ts` | `ouvirReacoes(canalOuConversaId, aoMudar, tipo?)` + `buscarReacoes(ids, tipo?)` | Avisa que algo mudou; aí busque as reações das mensagens na tela | 7 |
 | `lib/voz.ts` | `entrarNaVoz(canalId)` | Entra no canal de voz (microfone começa desligado) e devolve a `chamada` | 5 |
 | `lib/voz.ts` | `chamada.aoMudar(callback)` | Lista de participantes (`id`, `nome`, `falando`, `microfoneLigado`, `compartilhandoTela`, `euMesmo`) sempre que algo muda; devolve função para parar | 5 |
 | `lib/voz.ts` | `chamada.ligarMicrofone(ligado)` | Liga/desliga o microfone | 5 |
@@ -57,7 +62,7 @@ parâmetros? Atualize aqui.
 | `lib/amigos.ts` | `aceitarAmizade(amizadeId)` / `removerAmizade(amizadeId)` | Aceita / recusa, cancela ou desfaz | 6 |
 | `lib/amigos.ts` | `ouvirAmizades(aoMudar)` | Avisa mudanças (para recarregar a lista) | 6 |
 | `lib/conversas.ts` | `abrirConversa(usuarioId)` / `listarConversas()` | DM com amigos ou com quem está num servidor com você; `conversa.com` é a outra pessoa | 6 |
-| `lib/conversas.ts` | `listarMensagensDiretas`, `enviarMensagemDireta`, `ouvirMensagensDiretas` | Iguais às do chat de canal, com o id da conversa no lugar do canal | 6 |
+| `lib/conversas.ts` | `listarMensagensDiretas`, `enviarMensagemDireta`, `editarMensagemDireta`, `apagarMensagemDireta`, `ouvirMensagensDiretas` | Iguais às do chat de canal (com arquivos, edição e reações), com o id da conversa no lugar do canal | 6, 7 |
 
 ## Pendências abertas
 
@@ -70,6 +75,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [x] ~~Revisar as funções `security definer` e a Edge Function `livekit-token`~~ (2026-12-03; resultado nas entradas do lokyuss abaixo).
 - [ ] Testar as políticas no Supabase (depende do convite do stydavyd).
 - [ ] Configurar o Supabase Auth (confirmação de e-mail, regras de senha).
+- [ ] Segurança da Etapa 7: políticas de `reacoes`, do bucket `anexos`, editar/apagar mensagens e permissão da coluna `anexos` (sugestões no diário do stydavyd).
 - [x] ~~Rodar `npm install` e commitar o `package-lock.json` atualizado~~ (2026-12-03, PR da branch `seguranca-navegacao-electron`).
 - [ ] Revisar a segurança da captura de tela (`src/main/compartilharTela.ts` e `src/preload/`) e a mudança na CSP.
 - [ ] Tela da chamada de voz (Etapa 5), usando as funções de `lib/voz.ts`.
@@ -88,6 +94,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [ ] (Mais para frente) tirar da sala de voz quem sai do servidor.
 - [ ] Presença privada: pôr `private: true` no canal de `lib/presenca.ts` quando a política do lokyuss (Realtime Authorization) estiver pronta. Combinar juntos.
 - [ ] `backgroundColor` da janela (`src/main/index.ts`) para `#0b0b0c` (paleta Meia-Noite).
+- [ ] Aplicar a migration `20261204003000_mensagens_ricas` no Supabase.
 - [x] ~~Aplicar a migration `20261204002000_social_amigos_e_conversas` no Supabase~~ (2026-12-03).
 - [x] ~~Publicar de novo a função `livekit-token` no Supabase~~ (2026-12-03, versão da Etapa 5 parte 2).
 
