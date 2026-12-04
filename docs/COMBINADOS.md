@@ -45,7 +45,15 @@ parâmetros? Atualize aqui.
 | `lib/mensagens.ts` | `listarMensagens(canalId, { antesDe?, limite? })` | Histórico (50 por vez), da mais antiga para a mais nova; `antesDe` = `criadoEm` da mais antiga na tela, para carregar mais | 4 |
 | `lib/mensagens.ts` | `enviarMensagem(canalId, texto)` | Envia (até 2000 caracteres) e devolve a mensagem | 4 |
 | `lib/mensagens.ts` | `ouvirMensagens(canalId, aoChegar)` | Mensagens novas ao vivo; devolve função para parar de ouvir | 4 |
-| `lib/voz.ts` | `pegarAcessoDaSala(canalId)` | Passe `{ url, token }` para entrar no canal de voz (só membros) | 5 |
+| `lib/voz.ts` | `entrarNaVoz(canalId)` | Entra no canal de voz (microfone começa desligado) e devolve a `chamada` | 5 |
+| `lib/voz.ts` | `chamada.aoMudar(callback)` | Lista de participantes (`id`, `nome`, `falando`, `microfoneLigado`, `compartilhandoTela`, `euMesmo`) sempre que algo muda; devolve função para parar | 5 |
+| `lib/voz.ts` | `chamada.ligarMicrofone(ligado)` | Liga/desliga o microfone | 5 |
+| `lib/voz.ts` | `listarFontesDeTela()` | Telas e janelas para escolher (`id`, `nome`, `tipo`, `miniatura`) | 5 |
+| `lib/voz.ts` | `escolherFonteDeTela(id)` | Diz qual compartilhar; chamar logo antes de `compartilharTela(true)` (vale 1 minuto) | 5 |
+| `lib/voz.ts` | `chamada.compartilharTela(ligado, modo?)` | Liga/desliga a tela com o som do PC; `modo` `'movimento'` (jogos, padrão) ou `'detalhe'` (textos) | 5 |
+| `lib/voz.ts` | `chamada.mostrarTela(participanteId, video)` | Mostra a tela de alguém num `<video>`; devolve função para parar | 5 |
+| `lib/voz.ts` | `chamada.aoDesconectar(callback)` / `chamada.sair()` | Avisa quando a chamada cai / sai da chamada | 5 |
+| `lib/voz.ts` | `pegarAcessoDaSala(canalId)` | (uso interno) passe `{ url, token }` do LiveKit | 5 |
 
 ## Pendências abertas
 
@@ -58,21 +66,45 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [x] ~~Revisar as funções `security definer` e a Edge Function `livekit-token`~~ (2026-12-03; resultado nas entradas do lokyuss abaixo).
 - [ ] Testar as políticas no Supabase (depende do convite do stydavyd).
 - [ ] Configurar o Supabase Auth (confirmação de e-mail, regras de senha).
+- [ ] Rodar `npm install` e commitar o `package-lock.json` atualizado (entrou `livekit-client` no `package.json`; o Claude do stydavyd não tem internet para instalar).
+- [ ] Revisar a segurança da captura de tela (`src/main/compartilharTela.ts` e `src/preload/`) e a mudança na CSP.
+- [ ] Tela da chamada de voz (Etapa 5), usando as funções de `lib/voz.ts`.
 
 **stydavyd**
 - [x] ~~Revisar o PR #7 (esqueleto)~~ (merge feito).
-- [ ] Etapa 5, parte 2: ao ligar o LiveKit, adicionar `wss://*.livekit.cloud` (e `https://*.livekit.cloud`) no `connect-src` da CSP do `index.html` e avisar o lokyuss.
+- [x] ~~Liberar o LiveKit na CSP do `index.html`~~ (PR da Etapa 5 parte 2; aviso ao lokyuss abaixo).
 - [ ] Convidar o lokyuss para o projeto no Supabase (papel Developer).
 - [x] ~~Criar o projeto no LiveKit Cloud (Etapa 5)~~ (feito 20:36).
 - [x] ~~Colocar os segredos do LiveKit no Supabase e publicar a função `livekit-token`~~ (2026-12-03). Ainda não testada de verdade: o teste (membro recebe o passe, quem não é membro 403, deslogado 401) entra junto com a parte 2 da Etapa 5.
 - [x] ~~Aplicar a migration `20261203235500_pode_entrar_na_voz`~~ (2026-12-03).
 - [x] ~~Aplicar no Supabase as políticas do PR #9~~ (2026-12-03).
 - [x] ~~Corrigir o `gerar_codigo_convite` (7º caractere)~~ (PR #10, aplicado no Supabase em 2026-12-03).
-- [ ] Sugestões do lokyuss para o passe do LiveKit (revisão do PR #8): limitar `canPublishSources` a microfone, tela e áudio da tela; desligar `canPublishData` se não for usado; tirar da sala quem sai do servidor (mais para frente).
+- [x] ~~Limitar `canPublishSources` e desligar `canPublishData` no passe do LiveKit~~ (PR da Etapa 5 parte 2; precisa publicar a função de novo).
+- [ ] (Mais para frente) tirar da sala de voz quem sai do servidor.
+- [ ] Publicar de novo a função `livekit-token` no Supabase (mudou na Etapa 5 parte 2).
 
 **Já aplicado no Supabase:** todas as migrations até `20261204001000_corrige_codigo_convite` (perfis, servidores e canais, mensagens, pode_entrar_na_voz, as 3 de políticas e a correção do convite).
 
 ## Entradas
+
+### 2026-12-03 — stydavyd (com o Claude) — Etapa 5, parte 2
+**Feito:** conexão com o LiveKit, microfone e compartilhamento de tela com o som do PC.
+- `src/main/compartilharTela.ts`: lista telas/janelas (`desktopCapturer`) e responde ao pedido de captura com a fonte escolhida; no Windows o som do sistema vai junto (`loopback`).
+- `src/preload/api.ts` e `src/preload/index.ts`: ponte `window.cupula.tela` (`listarFontes`, `escolherFonte`).
+- `src/renderer/lib/voz.ts`: `entrarNaVoz` e a `chamada` (tabela acima). Áudio dos outros toca sozinho; a tela vai até 1080p 30fps, com camada 720p para quem está vendo pequeno.
+- `src/renderer/index.html`: CSP libera `https://*.livekit.cloud` e `wss://*.livekit.cloud` no `connect-src` e `media-src 'self' blob: mediastream:`.
+- `livekit-token`: aplicadas as sugestões do lokyuss (só microfone, tela e som da tela; sem dados).
+- `package.json`: `livekit-client`.
+
+**Para o outro:**
+- **Mexi no `index.html` (arquivo seu)** só na linha da CSP, como você pediu.
+- **Segurança:** a captura só aceita pedidos da janela principal do app e só ids da última lista entregue; a escolha vale 1 minuto e é usada uma vez. Mantive `contextIsolation`, `nodeIntegration: false` e `sandbox: true`.
+- **Interface:** sugestão de tela: botão do microfone, botão "Compartilhar tela" que abre a escolha com as miniaturas (`listarFontesDeTela`) e, ao clicar, chama `escolherFonteDeTela(id)` e depois `chamada.compartilharTela(true)`. Para assistir, um `<video autoplay>` e `chamada.mostrarTela(id, video)`.
+- **Não testado de verdade:** não deu para instalar pacotes nem abrir o Electron aqui. O TypeScript foi conferido com tipos simplificados. O primeiro teste real é com a tela pronta, com dois PCs.
+
+**Próximos passos:**
+- stydavyd: publicar de novo a `livekit-token`; testar junto quando a tela existir.
+- lokyuss: `npm install` + `package-lock.json`, revisão de segurança, tela da chamada.
 
 ### 2026-12-03 — lokyuss (com o Claude) — Revisão do PR #8 (passe do LiveKit)
 **Feito:** revisão de segurança do **PR #8** e aprovação no GitHub. A chave secreta fica só no servidor, o passe só sai para quem está logado e é membro de um canal de voz, vale só para aquela sala por 1 hora e usa a identidade real do usuário. Não dá poder de administrador da sala. A `pode_entrar_na_voz` tem `search_path` fixo. Não há tabela nova, então não precisa de política nova.
