@@ -148,5 +148,5 @@ cupula/
 
 - Nome: **Cúpula**
 - Tema escuro por padrão.
-- Cores: paleta **Noite Âmbar** (fundos grafite quente `#14110f` / `#1c1917` / `#24201d`, texto `#f5efe6`, destaque âmbar `#f59e0b`). Definidas em `src/renderer/styles/global.css` como classes do Tailwind (`bg-fundo-chat`, `text-destaque`…).
+- Cores: paleta **Meia-Noite** (fundos pretos `#0b0b0c` / `#121214` / `#18181b`, texto `#ececee`, destaque azul escuro `#2f5fc4` nos botões e azul claro `#7aa2f7` para links e textos em destaque, erro `#f87171`). Definidas em `src/renderer/styles/global.css` como classes do Tailwind (`bg-fundo-chat`, `text-destaque-texto`…). Os componentes não usam cores fixas: toda cor nova entra no tema. *(Antes: Noite Âmbar, trocada em 2026-12-03.)*
 - Logo e fonte: **a definir** (próprias, não copiadas do Discord).

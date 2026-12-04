@@ -7,8 +7,8 @@ type AvisoProps = {
 export default function Aviso({ tipo, texto }: AvisoProps) {
   const cores =
     tipo === 'erro'
-      ? 'border-red-500/50 bg-red-500/10 text-red-300'
-      : 'border-destaque/50 bg-destaque/10 text-destaque'
+      ? 'border-erro/50 bg-erro/10 text-erro'
+      : 'border-destaque-texto/40 bg-destaque/15 text-destaque-texto'
   return (
     <p role={tipo === 'erro' ? 'alert' : 'status'} className={`rounded border px-3 py-2 text-sm ${cores}`}>
       {texto}

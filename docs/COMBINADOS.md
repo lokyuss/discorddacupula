@@ -99,6 +99,21 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 
 ## Entradas
 
+### 2026-12-03 — lokyuss (com o Claude) — Nova paleta: Meia-Noite
+**Feito:** troca da paleta **Noite Âmbar** pela **Meia-Noite** (fundos pretos, destaque azul), na branch `troca-de-cores`. Essa branch foi feita **em cima do PR #15**, para mudar também as cores das telas de conta.
+- As cores mudaram só em `src/renderer/styles/global.css`. As cores fixas dos componentes (vermelho dos erros, preto atrás das janelas) foram para o tema.
+- Cores novas no tema: `texto-no-destaque` (texto em cima de botão), `destaque-texto` (azul claro para links, autores e avisos), `erro` e `sombra`.
+- Contraste conferido: todo texto passa de 4,5:1 (texto 15:1, links 7:1, erro 6:1, branco no botão 5,9:1).
+- Seção 7 do `PLANO.md` atualizada.
+
+**Decidido:**
+- Componentes **não** usam cor fixa (`red-300`, `#...`). Toda cor nova entra no `@theme` do `global.css`.
+- Para **texto** em destaque, use `text-destaque-texto`, e não `text-destaque`: o azul escuro é ilegível como texto no fundo preto.
+- Texto em cima de `bg-destaque` usa `text-texto-no-destaque`.
+
+**Para o outro:** fazer o merge do #15 **antes** do PR das cores. Se a tela da chamada usar cores, siga as regras acima.
+**Próximos passos:** lokyuss: interface da Etapa 3 e tela da chamada.
+
 ### 2026-12-03 — stydavyd (com o Claude) — Etapa 6 (back-end)
 **Feito:** back-end da Etapa 6, adiantado enquanto a interface faz as Etapas 2 a 5. Migration `20261204002000_social_amigos_e_conversas.sql` e `lib/membros.ts`, `lib/presenca.ts`, `lib/amigos.ts`, `lib/conversas.ts` (tabela acima). Testado num PostgreSQL local, junto com as políticas já existentes.
 **Decidido:**

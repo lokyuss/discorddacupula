@@ -52,7 +52,7 @@ export default function TelaDeCadastrar({ irParaEntrar, aoPrecisarConfirmar }: T
       </form>
       <p className="mt-4 text-sm text-texto-apagado">
         Já tem conta?{' '}
-        <button type="button" onClick={irParaEntrar} className="text-destaque hover:underline">
+        <button type="button" onClick={irParaEntrar} className="text-destaque-texto hover:underline">
           Entrar
         </button>
       </p>

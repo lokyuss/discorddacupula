@@ -1,17 +1,22 @@
 @import 'tailwindcss';
 
-/* Paleta "Noite Âmbar" — cores próprias da Cúpula.
-   Cada cor vira uma classe do Tailwind: bg-fundo-chat, text-destaque, border-borda etc. */
+/* Paleta "Meia-Noite" — cores próprias da Cúpula: fundos pretos com detalhes em azul.
+   Cada cor vira uma classe do Tailwind: bg-fundo-chat, text-destaque-texto, border-borda etc.
+   Os componentes NÃO usam cores fixas: toda cor nova entra aqui. */
 @theme {
-  --color-fundo-escuro: #14110f; /* barra de servidores */
-  --color-fundo-medio: #1c1917; /* canais e membros */
-  --color-fundo-chat: #24201d; /* área do chat */
-  --color-fundo-hover: #2e2925; /* item com o mouse em cima */
-  --color-borda: #342e29;
-  --color-texto: #f5efe6;
-  --color-texto-apagado: #a8a29e;
-  --color-destaque: #f59e0b; /* âmbar */
-  --color-destaque-forte: #d97706;
+  --color-fundo-escuro: #0b0b0c; /* barra de servidores, telas de login, campos */
+  --color-fundo-medio: #121214; /* canais e membros, cartões */
+  --color-fundo-chat: #18181b; /* área do chat */
+  --color-fundo-hover: #222226; /* item com o mouse em cima */
+  --color-borda: #2a2a2e;
+  --color-texto: #ececee;
+  --color-texto-apagado: #9a9aa2;
+  --color-destaque: #2f5fc4; /* azul escuro: botões e campo selecionado */
+  --color-destaque-forte: #244a9e; /* botão com o mouse em cima, avatar */
+  --color-texto-no-destaque: #ffffff; /* texto em cima do destaque */
+  --color-destaque-texto: #7aa2f7; /* azul claro para TEXTO (links, autores, avisos) */
+  --color-erro: #f87171; /* mensagens de erro */
+  --color-sombra: #000000; /* fundo atrás de janelas (usar com /60) */
   --color-online: #84cc16;
   --color-ausente: #eab308;
 }

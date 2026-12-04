@@ -38,7 +38,7 @@ export default function TelaDeEditarPerfil({ perfil, aoSalvar, aoFechar }: TelaD
 
   return (
     <div
-      className="fixed inset-0 z-10 flex items-center justify-center bg-black/60 p-4"
+      className="fixed inset-0 z-10 flex items-center justify-center bg-sombra/60 p-4"
       onClick={aoFechar}
     >
       <div
