@@ -16,6 +16,18 @@ Entrada nova vai **no topo** (a mais recente primeiro), neste formato:
 
 ## Entradas
 
+### 2026-12-03 — Etapa 4 (interface do chat)
+**Feito:** chat em tempo real na branch `etapa4-telas-do-chat` (PR para o stydavyd revisar), em `src/renderer/features/chat/`. Testado de ponta a ponta com duas contas conversando ao mesmo tempo. **Etapa 4 marcada no `PLANO.md`.**
+- Histórico com avatar, nome e hora; mensagens do mesmo autor com até 5 minutos de diferença ficam agrupadas; separador "Hoje" / "Ontem" / data.
+- Tempo real: começa a ouvir antes de carregar o histórico (não perde nada) e para de ouvir ao trocar de canal.
+- Rolagem: abre no fim; no topo carrega mais 50 sem pular; se a pessoa está lendo coisas antigas, aparece "Novas mensagens ↓".
+- Envio: Enter envia, Shift+Enter quebra linha, vazia não envia; aparece na hora com "Enviando…"; se falhar, "Tentar de novo" ou "Descartar".
+- Canal de voz continua com "Em breve" (Etapa 5). Nada em `lib/` foi alterado.
+
+**Decidido:** as mensagens "enviando" ficam sempre no fim da lista até o servidor confirmar.
+**Para o outro:** revisar o PR. Para testar, faça `git fetch` e `git checkout etapa4-telas-do-chat` (no teste, o app do stydavyd ainda estava em outra branch).
+**Próximos passos:** lokyuss: tela da chamada (Etapa 5); políticas da Etapa 6 e status online privado.
+
 ### 2026-12-03 — Etapa 3 (interface)
 **Feito:** telas de servidores e canais na branch `etapa3-telas-de-servidores` (PR para o stydavyd revisar). Testado de ponta a ponta com duas contas no Supabase real. **Etapa 3 marcada no `PLANO.md`.**
 - Barra com os servidores reais; tela de boas-vindas para quem não está em nenhum; botão "+" com "Criar servidor" e "Entrar com convite".

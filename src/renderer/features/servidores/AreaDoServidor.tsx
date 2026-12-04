@@ -6,6 +6,8 @@ import ListaDeCanais from '../../components/ListaDeCanais'
 import AreaDoChat from '../../components/AreaDoChat'
 import ListaDeMembros from '../../components/ListaDeMembros'
 import Janela from '../../components/Janela'
+import ChatDoCanal from '../chat/ChatDoCanal'
+import type { Eu } from '../chat/useMensagens'
 import CodigoDeConvite from './CodigoDeConvite'
 import FormularioDeCanal from './FormularioDeCanal'
 
@@ -14,6 +16,8 @@ type AreaDoServidorProps = {
   /** Só o dono pode criar canais (política "dono cria canais"). */
   souDono: boolean
   painel: ReactNode
+  /** Quem está usando o app (para mostrar as mensagens "enviando…"). */
+  eu: Eu
 }
 
 function mensagemDe(falha: unknown, padrao: string): string {
@@ -21,7 +25,7 @@ function mensagemDe(falha: unknown, padrao: string): string {
 }
 
 // Tudo o que aparece com um servidor escolhido: canais, convite, chat e membros.
-export default function AreaDoServidor({ servidor, souDono, painel }: AreaDoServidorProps) {
+export default function AreaDoServidor({ servidor, souDono, painel, eu }: AreaDoServidorProps) {
   const [canais, setCanais] = useState<Canal[] | null>(null)
   const [erroCanais, setErroCanais] = useState('')
   const [canalAtivoId, setCanalAtivoId] = useState<string | null>(null)
@@ -71,7 +75,11 @@ export default function AreaDoServidor({ servidor, souDono, painel }: AreaDoServ
         topo={<CodigoDeConvite servidorId={servidor.id} />}
         rodape={painel}
       />
-      <AreaDoChat canal={canalAtivo} />
+      {canalAtivo?.tipo === 'texto' ? (
+        <ChatDoCanal key={canalAtivo.id} canal={canalAtivo} eu={eu} />
+      ) : (
+        <AreaDoChat canal={canalAtivo} />
+      )}
       <ListaDeMembros membros={membros} erro={erroMembros} />
       {criandoCanal && (
         <Janela titulo="Criar canal" aoFechar={() => setCriandoCanal(false)}>
