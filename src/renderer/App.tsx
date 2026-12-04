@@ -1,27 +1,37 @@
 import { useEffect, useState } from 'react'
 import BarraDeServidores from './components/BarraDeServidores'
-import ListaDeCanais from './components/ListaDeCanais'
-import AreaDoChat from './components/AreaDoChat'
-import ListaDeMembros from './components/ListaDeMembros'
-import { servidores, canais, membros, mensagens } from './features/layout/dadosDeExemplo'
+import Janela from './components/Janela'
 import { useSessao } from './features/auth/useSessao'
 import TelaDeCarregando from './features/auth/TelaDeCarregando'
 import TelasDeConta from './features/auth/TelasDeConta'
 import PainelDoUsuario from './features/auth/PainelDoUsuario'
 import TelaDeEditarPerfil from './features/auth/TelaDeEditarPerfil'
+import Aviso from './features/auth/Aviso'
+import TelaDeBoasVindas from './features/servidores/TelaDeBoasVindas'
+import FormularioDeServidor from './features/servidores/FormularioDeServidor'
+import AreaDoServidor from './features/servidores/AreaDoServidor'
 import { buscarPerfil, type Perfil } from './lib/perfis'
+import { listarMeusServidores, type Servidor } from './lib/servidores'
 
-// Sem login: telas de entrar/cadastrar. Com login: layout da Etapa 1 (servidores,
-// canais e chat ainda com dados de exemplo) e o painel do usuário com o perfil real.
+// Sem login: telas de entrar/cadastrar. Com login: os servidores reais da pessoa
+// (ou a tela de boas-vindas, se ela ainda não estiver em nenhum).
 export default function App() {
   const usuario = useSessao()
   const [perfil, setPerfil] = useState<Perfil | null>(null)
   const [editandoPerfil, setEditandoPerfil] = useState(false)
+  const [servidores, setServidores] = useState<Servidor[] | null>(null)
+  const [erroServidores, setErroServidores] = useState('')
+  const [servidorAtivoId, setServidorAtivoId] = useState<string | null>(null)
+  const [janelaDoMais, setJanelaDoMais] = useState(false)
 
   const usuarioId = usuario?.id
   useEffect(() => {
     setPerfil(null)
     setEditandoPerfil(false)
+    setServidores(null)
+    setErroServidores('')
+    setServidorAtivoId(null)
+    setJanelaDoMais(false)
     if (!usuarioId) return
     let ativo = true
     buscarPerfil(usuarioId)
@@ -29,6 +39,15 @@ export default function App() {
         if (ativo) setPerfil(encontrado)
       })
       .catch((erro) => console.error(erro))
+    listarMeusServidores()
+      .then((lista) => {
+        if (!ativo) return
+        setServidores(lista)
+        setServidorAtivoId(lista[0]?.id ?? null)
+      })
+      .catch((erro) => {
+        if (ativo) setErroServidores(erro instanceof Error ? erro.message : 'Erro ao carregar os servidores.')
+      })
     return () => {
       ativo = false
     }
@@ -37,36 +56,72 @@ export default function App() {
   if (usuario === undefined) return <TelaDeCarregando />
   if (usuario === null) return <TelasDeConta />
 
-  const servidorAtivo = servidores[0]
-  const canalAtivo = canais[0]
+  /** Depois de criar um servidor ou entrar por convite: entra na lista e fica escolhido. */
+  function aoEntrarEmServidor(servidor: Servidor) {
+    setServidores((antes) => {
+      const lista = antes ?? []
+      return lista.some((s) => s.id === servidor.id) ? lista : [...lista, servidor]
+    })
+    setServidorAtivoId(servidor.id)
+    setJanelaDoMais(false)
+  }
+
+  const painel = (
+    <PainelDoUsuario
+      perfil={perfil}
+      email={usuario.email}
+      aoEditarPerfil={() => perfil && setEditandoPerfil(true)}
+    />
+  )
+
+  const janelaDePerfil = editandoPerfil && perfil && (
+    <TelaDeEditarPerfil
+      perfil={perfil}
+      aoFechar={() => setEditandoPerfil(false)}
+      aoSalvar={(novo) => {
+        setPerfil(novo)
+        setEditandoPerfil(false)
+      }}
+    />
+  )
+
+  if (erroServidores) {
+    return (
+      <main className="flex h-screen items-center justify-center bg-fundo-escuro p-4">
+        <div className="w-full max-w-sm space-y-4">
+          <Aviso tipo="erro" texto={erroServidores} />
+          {painel}
+        </div>
+      </main>
+    )
+  }
+  if (servidores === null) return <TelaDeCarregando />
+  if (servidores.length === 0) {
+    return (
+      <>
+        <TelaDeBoasVindas aoConcluir={aoEntrarEmServidor} painel={painel} />
+        {janelaDePerfil}
+      </>
+    )
+  }
+
+  const servidorAtivo = servidores.find((s) => s.id === servidorAtivoId) ?? servidores[0]
 
   return (
     <div className="flex h-screen overflow-hidden">
-      <BarraDeServidores servidores={servidores} servidorAtivoId={servidorAtivo.id} />
-      <ListaDeCanais
-        nomeDoServidor={servidorAtivo.nome}
-        canais={canais}
-        canalAtivoId={canalAtivo.id}
-        rodape={
-          <PainelDoUsuario
-            perfil={perfil}
-            email={usuario.email}
-            aoEditarPerfil={() => perfil && setEditandoPerfil(true)}
-          />
-        }
+      <BarraDeServidores
+        servidores={servidores}
+        servidorAtivoId={servidorAtivo.id}
+        aoEscolher={setServidorAtivoId}
+        aoClicarMais={() => setJanelaDoMais(true)}
       />
-      <AreaDoChat nomeDoCanal={canalAtivo.nome} mensagens={mensagens} />
-      <ListaDeMembros membros={membros} />
-      {editandoPerfil && perfil && (
-        <TelaDeEditarPerfil
-          perfil={perfil}
-          aoFechar={() => setEditandoPerfil(false)}
-          aoSalvar={(novo) => {
-            setPerfil(novo)
-            setEditandoPerfil(false)
-          }}
-        />
+      <AreaDoServidor servidor={servidorAtivo} souDono={servidorAtivo.donoId === usuario.id} painel={painel} />
+      {janelaDoMais && (
+        <Janela titulo="Adicionar servidor" aoFechar={() => setJanelaDoMais(false)}>
+          <FormularioDeServidor aoConcluir={aoEntrarEmServidor} />
+        </Janela>
       )}
+      {janelaDePerfil}
     </div>
   )
 }
