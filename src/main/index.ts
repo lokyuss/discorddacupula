@@ -10,7 +10,7 @@ function criarJanela(): void {
     height: 800,
     minWidth: 940,
     minHeight: 560,
-    backgroundColor: '#0f1115',
+    backgroundColor: '#0b0b0c',
     title: 'Cúpula',
     autoHideMenuBar: true,
     webPreferences: {
