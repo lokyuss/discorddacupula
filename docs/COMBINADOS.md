@@ -119,6 +119,16 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - stydavyd: aplicar a migration no Supabase.
 - lokyuss: políticas da Etapa 6 quando chegar nela; interface das Etapas 3 a 6.
 
+### 2026-12-03 — lokyuss (com o Claude) — Etapa 2 (interface)
+**Feito:** telas de conta na branch `etapa2-telas-de-conta` (PR aberto para o stydavyd revisar), em `src/renderer/features/auth/`: entrar, cadastrar (com o aviso "confira seu e-mail"), tela de carregamento, painel do usuário embaixo da lista de canais (avatar, nome real, editar perfil, sair) e janela de editar perfil (nome e URL do avatar). Usa só `lib/auth.ts` e `lib/perfis.ts`; nada em `lib/` foi alterado. Testado de ponta a ponta com o Supabase real. **Etapa 2 marcada no `PLANO.md`.**
+**Decidido:**
+- O `Avatar` agora aceita `url` (foto); se a foto não carregar, mostra a inicial.
+- A `ListaDeCanais` ganhou a prop `rodape` (onde fica o painel do usuário).
+- A URL do avatar precisa começar com `https://` (conferido na interface).
+
+**Para o outro:** revisar o PR da Etapa 2. Servidores, canais e chat ainda usam dados de exemplo; ligar isso aos dados reais é a interface das Etapas 3 e 4.
+**Próximos passos:** lokyuss: interface da Etapa 3 (servidores, canais, convite); configurar o Supabase Auth.
+
 ### 2026-12-03 — stydavyd (com o Claude) — Etapa 5, parte 2
 **Feito:** conexão com o LiveKit, microfone e compartilhamento de tela com o som do PC.
 - `src/main/compartilharTela.ts`: lista telas/janelas (`desktopCapturer`) e responde ao pedido de captura com a fonte escolhida; no Windows o som do sistema vai junto (`loopback`).
