@@ -86,16 +86,16 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [x] ~~Liberar o LiveKit na CSP do `index.html`~~ (PR da Etapa 5 parte 2; aviso ao lokyuss abaixo).
 - [ ] Convidar o lokyuss para o projeto no Supabase (papel Developer).
 - [x] ~~Criar o projeto no LiveKit Cloud (Etapa 5)~~ (feito 20:36).
-- [x] ~~Colocar os segredos do LiveKit no Supabase e publicar a função `livekit-token`~~ (2026-12-03). Ainda não testada de verdade: o teste (membro recebe o passe, quem não é membro 403, deslogado 401) entra junto com a parte 2 da Etapa 5.
+- [x] ~~Colocar os segredos do LiveKit no Supabase e publicar a função `livekit-token`~~ (2026-12-03). Testada em 2026-12-03 com curl: membro 200 com passe, quem não é membro 403, deslogado 401.
 - [x] ~~Aplicar a migration `20261203235500_pode_entrar_na_voz`~~ (2026-12-03).
 - [x] ~~Aplicar no Supabase as políticas do PR #9~~ (2026-12-03).
 - [x] ~~Corrigir o `gerar_codigo_convite` (7º caractere)~~ (PR #10, aplicado no Supabase em 2026-12-03).
 - [x] ~~Limitar `canPublishSources` e desligar `canPublishData` no passe do LiveKit~~ (PR da Etapa 5 parte 2; precisa publicar a função de novo).
 - [ ] (Mais para frente) tirar da sala de voz quem sai do servidor.
 - [ ] Presença privada: pôr `private: true` no canal de `lib/presenca.ts` quando a política do lokyuss (Realtime Authorization) estiver pronta. Combinar juntos.
-- [ ] `backgroundColor` da janela (`src/main/index.ts`) para `#0b0b0c` (paleta Meia-Noite).
-- [ ] Aplicar a migration `20261204003000_mensagens_ricas` no Supabase.
+- [x] ~~`backgroundColor` da janela (`src/main/index.ts`) para `#0b0b0c` (paleta Meia-Noite)~~ (já estava no código; conferido em 2026-12-03).
+- [x] ~~Aplicar a migration `20261204003000_mensagens_ricas` no Supabase~~ (conferido em 2026-12-03: coluna `anexos`, tabela `reacoes`, bucket `anexos` e gatilhos existem).
 - [x] ~~Aplicar a migration `20261204002000_social_amigos_e_conversas` no Supabase~~ (2026-12-03).
 - [x] ~~Publicar de novo a função `livekit-token` no Supabase~~ (2026-12-03, versão da Etapa 5 parte 2).
 
-**Já aplicado no Supabase:** todas as migrations até `20261204002000_social_amigos_e_conversas` (perfis, servidores e canais, mensagens, pode_entrar_na_voz, as 3 de políticas, a correção do convite e a social da Etapa 6).
+**Já aplicado no Supabase:** todas as migrations até `20261204003000_mensagens_ricas` (perfis, servidores e canais, mensagens, pode_entrar_na_voz, as 3 de políticas, a correção do convite, a social da Etapa 6 e as mensagens ricas da Etapa 7).
