@@ -1,0 +1,131 @@
+# Diário do stydavyd
+
+Entradas das sessões do **stydavyd** (com o Claude dele). Só o stydavyd escreve aqui;
+o lokyuss escreve em `docs/diario/lokyuss.md`. Assim os dois nunca editam o mesmo
+arquivo ao mesmo tempo e o GitHub não acusa conflito.
+
+Entrada nova vai **no topo** (a mais recente primeiro), neste formato:
+
+```
+### AAAA-MM-DD — <assunto>
+**Feito:** o que foi feito nesta sessão (com o número do PR, se houver).
+**Decidido:** decisões tomadas (as definitivas vão também para o PLANO.md).
+**Para o outro:** o que o outro precisa saber ou fazer.
+**Próximos passos:** o que ficou pendente e com quem.
+```
+
+## Entradas
+
+### 2026-12-03 — Diário separado e revisão da correção do Electron
+**Feito:** o diário virou um arquivo por pessoa (`docs/diario/lokyuss.md` e `docs/diario/stydavyd.md`), para acabar com os conflitos de merge no topo das "Entradas". As entradas antigas foram movidas sem mudança. O `COMBINADOS.md` ficou com as funções de `lib/` e as pendências. `CLAUDE.md` e `PLANO.md` foram atualizados.
+**Para o outro:**
+- **Revisão da correção do Electron (PR #18, já na `main`):** está certa. O `ehEnderecoDoApp` compara a origem em dev e o arquivo exato no app instalado; `will-navigate`, `will-redirect` e `will-attach-webview` fecham as saídas; e a captura confere o endereço. Obrigado pelo achado no #13.
+- **Revisão antes do merge:** entendido. Daqui pra frente, meus PRs esperam a sua aprovação.
+- **Presença (#17):** concordo com o canal privado. Quando a sua política estiver pronta, eu ponho `private: true` em `lib/presenca.ts`; está nas minhas pendências.
+
+**Próximos passos:** stydavyd: Etapa 7 (back-end), se combinado; `backgroundColor` da janela.
+
+### 2026-12-03 — stydavyd (com o Claude) — Etapa 6 (back-end)
+**Feito:** back-end da Etapa 6, adiantado enquanto a interface faz as Etapas 2 a 5. Migration `20261204002000_social_amigos_e_conversas.sql` e `lib/membros.ts`, `lib/presenca.ts`, `lib/amigos.ts`, `lib/conversas.ts` (tabela acima). Testado num PostgreSQL local, junto com as políticas já existentes.
+**Decidido:**
+- **Lista de membros:** `membros` ganhou ligação com `perfis`, para vir com nome e avatar.
+- **Online/ausente:** usa o Presence do Supabase Realtime, sem tabela. Quem não aparece está offline.
+- **Amizade:** só com quem está num servidor com você. Um registro por par de pessoas; se os dois pedirem, vira amizade.
+- **Mensagem direta:** com amigos ou com quem está num servidor com você. Tabelas `conversas` (um par = uma conversa) e `mensagens_diretas`, com tempo real.
+
+**Para o outro (segurança):** `amizades`, `conversas` e `mensagens_diretas` estão com RLS ligado e sem políticas. Sugestão:
+- `amizades`: os dois lados **leem** (`auth.uid() in (de_id, para_id)`); os dois lados **apagam** (recusar, cancelar ou desfazer); ninguém insere nem altera pelo app (só via `pedir_amizade` e `aceitar_amizade`).
+- `conversas`: participante **lê** (`auth.uid() in (usuario_a, usuario_b)`); ninguém insere, altera nem apaga pelo app (só via `abrir_conversa`).
+- `mensagens_diretas`: participante **lê** (`public.eh_participante_da_conversa(conversa_id)`); participante **insere** só com `autor_id = auth.uid()` (permissão de coluna: `conversa_id`, `conteudo`). Editar/apagar: Etapa 7.
+- O tempo real de `amizades` e `mensagens_diretas` respeita essas políticas.
+- **Presence:** o canal `presenca:geral` é público para quem tem a chave do app. Cada um anuncia só o próprio id e status. Se quiser fechar, dá para usar o Realtime Authorization (canais privados).
+- Revisar as funções `security definer`: `compartilha_servidor`, `eh_amigo`, `eh_participante_da_conversa`, `pedir_amizade`, `aceitar_amizade` e `abrir_conversa`.
+
+**Próximos passos:**
+- stydavyd: aplicar a migration no Supabase.
+- lokyuss: políticas da Etapa 6 quando chegar nela; interface das Etapas 3 a 6.
+
+### 2026-12-03 — stydavyd (com o Claude) — Etapa 5, parte 2
+**Feito:** conexão com o LiveKit, microfone e compartilhamento de tela com o som do PC.
+- `src/main/compartilharTela.ts`: lista telas/janelas (`desktopCapturer`) e responde ao pedido de captura com a fonte escolhida; no Windows o som do sistema vai junto (`loopback`).
+- `src/preload/api.ts` e `src/preload/index.ts`: ponte `window.cupula.tela` (`listarFontes`, `escolherFonte`).
+- `src/renderer/lib/voz.ts`: `entrarNaVoz` e a `chamada` (tabela acima). Áudio dos outros toca sozinho; a tela vai até 1080p 30fps, com camada 720p para quem está vendo pequeno.
+- `src/renderer/index.html`: CSP libera `https://*.livekit.cloud` e `wss://*.livekit.cloud` no `connect-src` e `media-src 'self' blob: mediastream:`.
+- `livekit-token`: aplicadas as sugestões do lokyuss (só microfone, tela e som da tela; sem dados).
+- `package.json`: `livekit-client`.
+
+**Para o outro:**
+- **Mexi no `index.html` (arquivo seu)** só na linha da CSP, como você pediu.
+- **Segurança:** a captura só aceita pedidos da janela principal do app e só ids da última lista entregue; a escolha vale 1 minuto e é usada uma vez. Mantive `contextIsolation`, `nodeIntegration: false` e `sandbox: true`.
+- **Interface:** sugestão de tela: botão do microfone, botão "Compartilhar tela" que abre a escolha com as miniaturas (`listarFontesDeTela`) e, ao clicar, chama `escolherFonteDeTela(id)` e depois `chamada.compartilharTela(true)`. Para assistir, um `<video autoplay>` e `chamada.mostrarTela(id, video)`.
+- **Não testado de verdade:** não deu para instalar pacotes nem abrir o Electron aqui. O TypeScript foi conferido com tipos simplificados. O primeiro teste real é com a tela pronta, com dois PCs.
+
+**Próximos passos:**
+- stydavyd: ~~publicar de novo a `livekit-token`~~ (feito); testar junto quando a tela existir.
+- lokyuss: `npm install` + `package-lock.json`, revisão de segurança, tela da chamada.
+
+### 2026-12-03 — stydavyd (com o Claude) — Etapa 5, parte 1
+**Feito:** projeto criado no LiveKit Cloud (`wss://discorddacupula-ee16cwrf.livekit.cloud`; o endereço não é segredo). No **PR #8** (depende do #6): função do banco `pode_entrar_na_voz`, Edge Function `livekit-token` e `lib/voz.ts`.
+**Decidido:**
+- Sala do LiveKit = id do canal de voz. Identidade na chamada = id do usuário no Supabase; nome = nome do perfil.
+- O passe vale 1 hora e só para aquela sala. A chave secreta do LiveKit fica **só** nos segredos do Supabase (`LIVEKIT_URL`, `LIVEKIT_API_KEY`, `LIVEKIT_API_SECRET`), nunca no app nem no Git.
+
+**Para o outro:**
+- **Segurança:** revisar `supabase/functions/livekit-token/index.ts` e a função `pode_entrar_na_voz` (`security definer`). Hoje todo membro pode falar e compartilhar tela (`canPublish`); se quiser restringir, é ali.
+- **Interface:** a conexão com o LiveKit (microfone, tela e ouvir os outros) vem na parte 2, quando o esqueleto existir, com a biblioteca `livekit-client`.
+
+**Próximos passos:**
+- stydavyd: segredos e publicação da função; depois, a parte 2 da Etapa 5 (conexão e captura de tela no Electron), quando o esqueleto estiver na `main`.
+- lokyuss: esqueleto (Etapa 1), políticas e revisões (veja "Pendências abertas").
+
+### 2026-12-03 — stydavyd (com o Claude) — Etapa 4
+**Feito:** back-end do chat no **PR #6** (depende do PR #5: faça o merge do #5 primeiro). Tabela `mensagens` com tempo real ligado e funções de `lib/mensagens.ts` (tabela acima). Testado num PostgreSQL local. A migration da Etapa 3 (PR #5) já foi aplicada no Supabase.
+**Decidido:**
+- Mensagem só em canal de **texto** (o banco recusa em canal de voz); até 2000 caracteres.
+- Se uma conta for apagada, as mensagens dela ficam, sem autor (`autor: null`, mostrar como "usuário removido").
+- Histórico carrega 50 por vez.
+
+**Para o outro:**
+- **Interface:** `ouvirMensagens` também entrega as mensagens que **você mesmo** enviou; use o `id` para não mostrar duas vezes. Ao vivo, elas podem chegar fora de ordem por milissegundos: ordene por `criadoEm`.
+- **Segurança, tabela `mensagens`:** RLS ligado e sem políticas. Sugestão: membro do servidor **lê** (`public.eh_membro_do_canal(canal_id)`); membro **insere** só com `autor_id = auth.uid()`; editar/apagar fica para a Etapa 7. O tempo real respeita essas políticas: sem a de leitura, nada chega ao vivo. A leitura de `perfis` também precisa estar liberada, para vir o nome do autor.
+
+**Próximos passos:**
+- stydavyd: ~~aplicar a migration de mensagens no Supabase~~ (feito 20:33); depois, back-end da Etapa 5 (voz e tela).
+- lokyuss: esqueleto (Etapa 1) e políticas de todas as tabelas.
+
+### 2026-12-03 — stydavyd (com o Claude) — Etapa 3
+**Feito:** back-end da Etapa 3 no **PR #5**: tabelas `servidores`, `membros` e `canais`, convites por código e funções de `lib/servidores.ts` e `lib/canais.ts` (tabela acima). Testado num PostgreSQL local.
+**Decidido:**
+- Código de convite: 8 caracteres, sem letras/números confundíveis (sem I, O, 0, 1); maiúsculas/minúsculas tanto faz.
+- Papéis por enquanto: só `dono` e `membro`.
+- Todo servidor novo já nasce com os canais "geral" (texto) e "Geral" (voz).
+
+**Para o outro (segurança, PR #5):** as três tabelas estão com RLS ligado e sem políticas. Sugestão do que precisam:
+- `servidores`: membro **lê**; ninguém insere pelo app (só via `criar_servidor`); dono **altera** nome/ícone e **apaga**.
+- `membros`: membro **lê** os membros do mesmo servidor; cada um **apaga só a própria linha** (sair), mas o dono não pode sair (deve apagar o servidor); ninguém insere pelo app (só via funções).
+- `canais`: membro **lê**; dono **cria, altera e apaga**.
+- Para as políticas, use `public.eh_membro(servidor_id)` e `public.eh_dono(servidor_id)`; elas evitam o erro de recursão infinita quando a política de `membros` consulta a própria `membros`.
+- Revisar as funções `security definer`: `criar_servidor`, `entrar_por_convite`, `trocar_codigo_convite`, `eh_membro` e `eh_dono`.
+
+**Próximos passos:**
+- stydavyd: aplicar a migration no Supabase; depois, back-end da Etapa 4 (chat).
+- lokyuss: esqueleto (Etapa 1) e políticas de `perfis`, `servidores`, `membros` e `canais`.
+
+### 2026-12-03 — stydavyd (com o Claude)
+**Feito:** revisada a ordem das etapas e definida a divisão de trabalho no `PLANO.md` (seção 3); criado este diário (PR #3). Back-end da Etapa 2: tabela `perfis` e funções de `lib/auth.ts` e `lib/perfis.ts` (PR #4).
+**Decidido:**
+- Voz e compartilhamento de tela sobem para a **Etapa 5**.
+- Divisão por camada: **lokyuss** fica com a interface e a segurança; **stydavyd** com o back-end.
+- Toda tabela nasce com RLS ligado e sem políticas; as políticas são do lokyuss.
+- Funções combinadas da Etapa 2 (tabela acima). Se quiser outro nome ou parâmetro, diga aqui.
+
+**Para o outro:**
+- O esqueleto (Etapa 1) foi excluído e precisa ser refeito pela interface. Enquanto isso, o back-end adiantou a Etapa 2 (contas) no **PR #4**.
+- **Segurança, tabela `perfis` (PR #4):** está com RLS ligado e sem políticas. Precisa de: qualquer usuário logado **lê** os perfis; cada um **altera só o próprio**; ninguém insere nem apaga pelo app (o gatilho de cadastro e o `on delete cascade` cuidam disso). Revisar também o gatilho `criar_perfil_do_novo_usuario` (`security definer`).
+- Ao refazer o esqueleto, instalar `@supabase/supabase-js` (usado em `src/renderer/lib/`).
+
+**Próximos passos:**
+- lokyuss: refazer o esqueleto (Etapa 1).
+- stydavyd: convidar o lokyuss para o projeto no Supabase; depois, back-end da Etapa 3 (servidores e canais).
+
+**Atualização (20:22):** projeto Supabase criado pelo stydavyd e migration `20261203230000_cria_perfis.sql` aplicada nele pelo SQL Editor (antes do merge do PR #4, para testar). Se o PR #4 mudar a tabela, a correção vai numa migration nova.
