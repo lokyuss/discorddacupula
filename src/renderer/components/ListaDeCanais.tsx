@@ -1,13 +1,16 @@
+import type { ReactNode } from 'react'
 import type { Canal } from '../features/layout/dadosDeExemplo'
 
 type ListaDeCanaisProps = {
   nomeDoServidor: string
   canais: Canal[]
   canalAtivoId: string
+  /** O que vai embaixo da lista (ex.: o painel do usuário). */
+  rodape?: ReactNode
 }
 
 // Coluna com os canais de texto (#) e de voz (🔊) do servidor.
-export default function ListaDeCanais({ nomeDoServidor, canais, canalAtivoId }: ListaDeCanaisProps) {
+export default function ListaDeCanais({ nomeDoServidor, canais, canalAtivoId, rodape }: ListaDeCanaisProps) {
   const canaisDeTexto = canais.filter((canal) => canal.tipo === 'texto')
   const canaisDeVoz = canais.filter((canal) => canal.tipo === 'voz')
 
@@ -42,6 +45,7 @@ export default function ListaDeCanais({ nomeDoServidor, canais, canalAtivoId }: 
         </h2>
         <ul>{canaisDeVoz.map(itemDeCanal)}</ul>
       </div>
+      {rodape}
     </aside>
   )
 }
