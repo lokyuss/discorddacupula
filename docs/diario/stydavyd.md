@@ -16,6 +16,20 @@ Entrada nova vai **no topo** (a mais recente primeiro), neste formato:
 
 ## Entradas
 
+### 2026-12-04 — `tirar-da-voz` aplicada; conferência do `pg_net`
+**Feito:** migration `20261204004000_tirar_da_voz` aplicada no Supabase, segredos criados, `tirar-da-voz` publicada (sem verificação de JWT) e `livekit-token` publicada de novo. Pedido sem segredo volta 401.
+**Conferência pedida pelo lokyuss no PR #26:** as duas deram `true` (`authenticated` com `select` em `net.http_request_queue` e `execute` em `net.http_post`).
+**Decidido:** não fazer `revoke`. Segundo a documentação do Supabase ([revogar no pg_net não tem efeito](https://supabase.com/docs/guides/troubleshooting/revoking-access-to-pg_net-objects-has-no-effect-0bbc16), [a fila guarda os cabeçalhos](https://supabase.com/kb/troubleshooting/database-roles-can-read-request-headers-queued-by-pg_net)):
+- Esses acessos vêm de um `grant` para PUBLIC feito pelo `supabase_admin`, dono do `pg_net`. O `postgres` (SQL Editor) não consegue tirar; o `revoke` só dá um aviso escondido e não muda nada. Se desse certo, quebraria o próprio `pg_net`.
+- `anon` e `authenticated` não se conectam direto ao banco; só passam pela API, e o esquema `net` não é exposto nela (o painel nem deixa expor). Então o app não alcança a fila nem o `net.http_post`.
+- Quem consegue ler a fila são os papéis com login no banco (o `postgres`, ou seja, nós dois pelo painel). Por isso **não precisa trocar** o `tirar_da_voz_segredo`.
+- Regra daqui para a frente: nunca colocar `net` nos esquemas expostos da API e não criar papéis com login no banco.
+
+**Para o outro:** é o retorno do ponto 1 da sua revisão do PR #26. Se discordar, comente aqui. Risquei a sua pendência de revisão, como você autorizou.
+**Teste b:** tirar uma conta de teste do servidor gerou aviso com resposta 200 e `ok: true` em `net._http_response`. O caminho banco → função → LiveKit funciona.
+
+**Próximos passos:** stydavyd: teste real com duas contas na mesma chamada, quando a tela da chamada existir.
+
 ### 2026-12-04 — Tirar da sala de voz quem sai do servidor
 **Feito:**
 - Migration `20261204004000_tirar_da_voz.sql`: quando alguém deixa de ser membro (sai, é tirado ou apaga a conta), um gatilho avisa a nova Edge Function `tirar-da-voz`, que desconecta a pessoa das salas de voz daquele servidor no LiveKit. Quando um canal de voz é apagado (sozinho ou com o servidor), a sala é fechada e todos saem.
