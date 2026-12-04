@@ -16,6 +16,22 @@ Entrada nova vai **no topo** (a mais recente primeiro), neste formato:
 
 ## Entradas
 
+### 2026-12-03 — Teste da `livekit-token`, migration da Etapa 7 e testes automáticos
+**Feito:**
+- **Testes automáticos (PR #24, entrada que faltava):** `supabase/testes/rodar.sh` roda num PostgreSQL vazio a imitação do Supabase, todas as migrations em ordem e os testes de `supabase/testes/1_fluxo.sql`. O GitHub roda isso sozinho em todo PR e em todo merge na `main` (`.github/workflows/testes.yml`); se algo quebrar, o PR mostra um X vermelho.
+- **`livekit-token` testada de verdade** com curl no Supabase: membro do servidor recebe 200 com `url` e `token`; quem não é membro recebe 403; quem não está logado recebe 401.
+- **Migration `20261204003000_mensagens_ricas`:** conferido que já está aplicada no Supabase (coluna `anexos`, tabela `reacoes`, bucket `anexos` e gatilhos existem).
+- `backgroundColor` da janela já era `#0b0b0c`; pendência riscada.
+- O lokyuss já está no projeto do Supabase; pendência do convite riscada.
+
+**Para o outro:**
+- Você já está no Supabase, então dá para testar as políticas lá.
+- A parte do servidor da voz está pronta e testada. Falta a tela da chamada para o teste com dois PCs.
+- Com a migration da Etapa 7 aplicada, arquivos, reações e editar/apagar só dependem das suas políticas (sugestões na entrada da Etapa 7).
+- Para rodar os testes do banco no seu PC, veja o comentário no topo de `supabase/testes/rodar.sh`.
+
+**Próximos passos:** stydavyd: presença privada quando a política estiver pronta; mais para frente, tirar da sala de voz quem sai do servidor. lokyuss: tela da chamada, políticas das Etapas 6 e 7.
+
 ### 2026-12-03 — Etapa 7 (back-end): arquivos, reações, editar e apagar
 **Feito:** migration `20261204003000_mensagens_ricas.sql`, `lib/anexos.ts`, `lib/reacoes.ts`, e `lib/mensagens.ts` e `lib/conversas.ts` atualizados (tabela no `COMBINADOS.md`). Testado num PostgreSQL local com imitação do Storage.
 - **Arquivos:** bucket privado `anexos` (25 MB por arquivo, até 10 por mensagem), em `canais/<canal_id>/...` ou `conversas/<conversa_id>/...`. A mensagem guarda a lista em `anexos` e pode ser só arquivo, sem texto. Um gatilho confere que cada arquivo está na pasta certa e foi enviado pela própria pessoa.
