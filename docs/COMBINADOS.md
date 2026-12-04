@@ -81,7 +81,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [x] ~~Corrigir o `gerar_codigo_convite` (7º caractere)~~ (PR #10, aplicado no Supabase em 2026-12-03).
 - [x] ~~Limitar `canPublishSources` e desligar `canPublishData` no passe do LiveKit~~ (PR da Etapa 5 parte 2; precisa publicar a função de novo).
 - [ ] (Mais para frente) tirar da sala de voz quem sai do servidor.
-- [ ] Publicar de novo a função `livekit-token` no Supabase (mudou na Etapa 5 parte 2).
+- [x] ~~Publicar de novo a função `livekit-token` no Supabase~~ (2026-12-03, versão da Etapa 5 parte 2).
 
 **Já aplicado no Supabase:** todas as migrations até `20261204001000_corrige_codigo_convite` (perfis, servidores e canais, mensagens, pode_entrar_na_voz, as 3 de políticas e a correção do convite).
 
@@ -103,7 +103,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - **Não testado de verdade:** não deu para instalar pacotes nem abrir o Electron aqui. O TypeScript foi conferido com tipos simplificados. O primeiro teste real é com a tela pronta, com dois PCs.
 
 **Próximos passos:**
-- stydavyd: publicar de novo a `livekit-token`; testar junto quando a tela existir.
+- stydavyd: ~~publicar de novo a `livekit-token`~~ (feito); testar junto quando a tela existir.
 - lokyuss: `npm install` + `package-lock.json`, revisão de segurança, tela da chamada.
 
 ### 2026-12-03 — lokyuss (com o Claude) — Revisão do PR #8 (passe do LiveKit)
