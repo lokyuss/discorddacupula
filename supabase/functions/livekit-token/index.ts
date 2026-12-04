@@ -3,7 +3,7 @@
 // O app pede: "quero entrar no canal de voz X". Esta função:
 //   1. confere quem está pedindo (pelo login do Supabase);
 //   2. confere no banco se a pessoa é membro do servidor e se o canal é de voz;
-//   3. devolve o endereço do LiveKit e um passe (token) válido por 1 hora, só para essa sala.
+//   3. devolve o endereço do LiveKit e um passe (token) válido por 10 minutos, só para essa sala.
 //
 // A chave secreta do LiveKit fica SÓ aqui, nos segredos do Supabase. Nunca vai para o app.
 // Segredos necessários (Supabase > Edge Functions > Secrets):
@@ -80,7 +80,10 @@ Deno.serve(async (req: Request) => {
   const passe = new AccessToken(livekitChave, livekitSegredo, {
     identity: usuario.id,
     name: nome,
-    ttl: '1h'
+    // Curto de propósito: quem sai do servidor é tirado da sala (função tirar-da-voz), mas
+    // um passe não pode ser cancelado. Com 10 minutos, um passe antigo logo deixa de servir.
+    // Chamadas longas não caem: o LiveKit renova o passe sozinho de quem está conectado.
+    ttl: '10m'
   })
   passe.addGrant({
     room: canalId,

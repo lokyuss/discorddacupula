@@ -82,6 +82,48 @@ select testes.afirmar((public.abrir_conversa('bbbbbbbb-0000-0000-0000-0000000000
 select testes.logar('cccccccc-0000-0000-0000-000000000003');
 select testes.afirmar(not public.eh_participante_da_conversa((select valor::uuid from t where chave = 'conversa')), 'quem é de fora não participa da conversa');
 
+-- Tirar da voz quem sai do servidor -----------------------------------------
+select testes.deve_falhar($$select public.avisar_tirar_da_voz('{}')$$, 'app não chama o aviso direto');
+
+-- Sem os segredos no Vault: sair funciona e nenhum aviso é enviado.
+select testes.logar('cccccccc-0000-0000-0000-000000000003');
+select public.entrar_por_convite((select valor from t where chave = 'convite'));
+delete from public.membros where servidor_id = (select valor::uuid from t where chave = 'servidor') and usuario_id = auth.uid();
+select testes.afirmar(public.pode_entrar_na_voz((select valor::uuid from t where chave = 'canal_voz')) is null, 'quem saiu não entra mais na voz');
+reset role;
+select testes.afirmar((select count(*) from net.pedidos) = 0, 'sem segredos no Vault, sair funciona e não envia aviso');
+
+-- Com os segredos: sair envia "remover" com a pessoa e as salas de voz do servidor.
+insert into vault.decrypted_secrets values
+  ('tirar_da_voz_url', 'https://exemplo.supabase.co/functions/v1/tirar-da-voz'),
+  ('tirar_da_voz_segredo', 'segredo-de-teste');
+set role authenticated;
+select public.entrar_por_convite((select valor from t where chave = 'convite'));
+delete from public.membros where servidor_id = (select valor::uuid from t where chave = 'servidor') and usuario_id = auth.uid();
+reset role;
+select testes.afirmar((select count(*) from net.pedidos) = 1, 'sair do servidor envia 1 aviso');
+select testes.afirmar((select corpo->>'acao' from net.pedidos) = 'remover', 'aviso é de remover');
+select testes.afirmar((select corpo->>'usuarioId' from net.pedidos) = 'cccccccc-0000-0000-0000-000000000003', 'aviso diz quem saiu');
+select testes.afirmar((select corpo->'salas' from net.pedidos) = jsonb_build_array((select valor from t where chave = 'canal_voz')), 'aviso leva só as salas de voz do servidor');
+select testes.afirmar((select url from net.pedidos) = 'https://exemplo.supabase.co/functions/v1/tirar-da-voz', 'aviso vai para a função certa');
+select testes.afirmar((select cabecalhos->>'x-segredo' from net.pedidos) = 'segredo-de-teste', 'aviso leva o segredo');
+delete from net.pedidos;
+
+-- Apagar um servidor fecha as salas de voz dele.
+set role authenticated;
+select testes.logar('aaaaaaaa-0000-0000-0000-000000000001');
+insert into t select 'servidor_2', id::text from public.criar_servidor('Para apagar');
+insert into t select 'canal_voz_2', id::text from public.canais where servidor_id = (select valor::uuid from t where chave = 'servidor_2') and tipo = 'voz';
+delete from public.servidores where id = (select valor::uuid from t where chave = 'servidor_2');
+reset role;
+select testes.afirmar(
+  exists (select 1 from net.pedidos
+          where corpo->>'acao' = 'fechar' and corpo->'salas' = jsonb_build_array((select valor from t where chave = 'canal_voz_2'))),
+  'apagar o servidor fecha a sala de voz');
+select testes.afirmar(not exists (select 1 from net.pedidos where corpo->'salas' ? (select valor from t where chave = 'canal_voz')), 'não mexe nas salas de outros servidores');
+delete from vault.decrypted_secrets;
+set role authenticated;
+
 -- Quem não está logado -------------------------------------------------------
 reset role;
 set role anon;

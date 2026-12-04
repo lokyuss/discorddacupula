@@ -34,6 +34,19 @@ alter default privileges in schema public grant all on tables to anon, authentic
 
 create publication supabase_realtime;
 
+-- pg_net (pedidos HTTP do banco): em vez de enviar, guarda o pedido numa tabela.
+create schema net;
+create table net.pedidos (id bigserial primary key, url text, corpo jsonb, cabecalhos jsonb);
+create function net.http_post(
+  url text, body jsonb default '{}', params jsonb default '{}',
+  headers jsonb default '{"Content-Type": "application/json"}', timeout_milliseconds integer default 5000
+) returns bigint
+language sql as $$ insert into net.pedidos (url, corpo, cabecalhos) values (url, body, headers) returning id $$;
+
+-- Vault (segredos do banco): uma tabela simples com os segredos já abertos.
+create schema vault;
+create table vault.decrypted_secrets (name text primary key, decrypted_secret text);
+
 -- Ajudas dos testes ---------------------------------------------------------
 
 create schema testes;
