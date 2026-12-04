@@ -92,10 +92,10 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [x] ~~Corrigir o `gerar_codigo_convite` (7º caractere)~~ (PR #10, aplicado no Supabase em 2026-12-03).
 - [x] ~~Limitar `canPublishSources` e desligar `canPublishData` no passe do LiveKit~~ (PR da Etapa 5 parte 2; precisa publicar a função de novo).
 - [ ] (Mais para frente) tirar da sala de voz quem sai do servidor.
-- [ ] Aplicar a migration `20261204002000_social_amigos_e_conversas` no Supabase.
+- [x] ~~Aplicar a migration `20261204002000_social_amigos_e_conversas` no Supabase~~ (2026-12-03).
 - [x] ~~Publicar de novo a função `livekit-token` no Supabase~~ (2026-12-03, versão da Etapa 5 parte 2).
 
-**Já aplicado no Supabase:** todas as migrations até `20261204001000_corrige_codigo_convite` (perfis, servidores e canais, mensagens, pode_entrar_na_voz, as 3 de políticas e a correção do convite).
+**Já aplicado no Supabase:** todas as migrations até `20261204002000_social_amigos_e_conversas` (perfis, servidores e canais, mensagens, pode_entrar_na_voz, as 3 de políticas, a correção do convite e a social da Etapa 6).
 
 ## Entradas
 
