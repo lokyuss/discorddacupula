@@ -16,6 +16,25 @@ Entrada nova vai **no topo** (a mais recente primeiro), neste formato:
 
 ## Entradas
 
+### 2026-12-03 — Etapa 7 (back-end): arquivos, reações, editar e apagar
+**Feito:** migration `20261204003000_mensagens_ricas.sql`, `lib/anexos.ts`, `lib/reacoes.ts`, e `lib/mensagens.ts` e `lib/conversas.ts` atualizados (tabela no `COMBINADOS.md`). Testado num PostgreSQL local com imitação do Storage.
+- **Arquivos:** bucket privado `anexos` (25 MB por arquivo, até 10 por mensagem), em `canais/<canal_id>/...` ou `conversas/<conversa_id>/...`. A mensagem guarda a lista em `anexos` e pode ser só arquivo, sem texto. Um gatilho confere que cada arquivo está na pasta certa e foi enviado pela própria pessoa.
+- **Reações:** tabela `reacoes`, uma linha por (mensagem, pessoa, emoji). `canal_id`/`conversa_id` são preenchidos sozinhos.
+- **Editar:** só o texto muda (um gatilho recusa mudar autor, data ou anexos) e `editado_em` é marcado sozinho.
+- **Apagar:** leva as reações junto (cascade); a `lib` apaga os arquivos do Storage.
+
+**Decidido:** nada muda para quem já usa `enviarMensagem(canalId, texto)` e `ouvirMensagens(canalId, funcao)`: os parâmetros novos são opcionais. `Mensagem` ganhou `anexos` e `reacoes`.
+
+**Para o outro (segurança):** nada disso funciona antes das suas políticas. Sugestão:
+- **Permissões de coluna:** `grant insert (canal_id, conteudo, anexos) on mensagens` e `grant insert (conversa_id, conteudo, anexos) on mensagens_diretas`; `grant update (conteudo)` e `grant delete` nas duas.
+- **Editar/apagar (`mensagens` e `mensagens_diretas`):** só o autor (`autor_id = auth.uid()`). Se quiser, o dono do servidor também pode apagar em canal (`public.eh_dono(...)` via canal).
+- **`reacoes`:** **ler**: membro do canal (`public.eh_membro_do_canal(canal_id)`) ou participante da conversa (`public.eh_participante_da_conversa(conversa_id)`); **inserir**: idem e `usuario_id = auth.uid()` (coluna: `mensagem_id`, `mensagem_direta_id`, `emoji`); **apagar**: só a própria (`usuario_id = auth.uid()`).
+- **Storage, bucket `anexos` (`storage.objects`):** **ler**: se `(storage.foldername(name))[1] = 'canais'`, membro do canal `[2]`; se `'conversas'`, participante da conversa `[2]`. **Enviar**: a mesma regra. **Apagar**: só o dono do arquivo (`owner_id = auth.uid()::text`).
+- **Revisar:** as funções `security definer` `validar_anexos` e `preencher_local_da_reacao`.
+- **Tempo real:** edições e reações respeitam as políticas. As remoções chegam sem filtro e só com o id; a `lib` já lida com isso.
+
+**Próximos passos:** stydavyd: aplicar a migration no Supabase. lokyuss: políticas da Etapa 7 quando chegar nela.
+
 ### 2026-12-03 — Diário separado e revisão da correção do Electron
 **Feito:** o diário virou um arquivo por pessoa (`docs/diario/lokyuss.md` e `docs/diario/stydavyd.md`), para acabar com os conflitos de merge no topo das "Entradas". As entradas antigas foram movidas sem mudança. O `COMBINADOS.md` ficou com as funções de `lib/` e as pendências. `CLAUDE.md` e `PLANO.md` foram atualizados.
 **Para o outro:**
