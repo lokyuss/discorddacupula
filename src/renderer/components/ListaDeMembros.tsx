@@ -1,30 +1,38 @@
-import type { Membro } from '../features/layout/dadosDeExemplo'
+import type { Membro } from '../lib/membros'
 import Avatar from './Avatar'
 
 type ListaDeMembrosProps = {
-  membros: Membro[]
+  /** null enquanto carrega. */
+  membros: Membro[] | null
+  erro?: string
 }
 
-// Coluna da direita com quem está no servidor.
-export default function ListaDeMembros({ membros }: ListaDeMembrosProps) {
+// Coluna da direita com quem está no servidor. (Status online: Etapa 6.)
+export default function ListaDeMembros({ membros, erro }: ListaDeMembrosProps) {
   return (
     <aside className="w-60 shrink-0 overflow-y-auto bg-fundo-medio p-3">
       <h2 className="px-2 pb-2 text-xs font-bold uppercase tracking-wide text-texto-apagado">
-        Membros — {membros.length}
+        Membros{membros ? ` — ${membros.length}` : ''}
       </h2>
-      <ul>
-        {membros.map((membro) => (
-          <li
-            key={membro.id}
-            className={`flex items-center gap-3 rounded px-2 py-1.5 hover:bg-fundo-hover ${
-              membro.status === 'offline' ? 'opacity-50' : ''
-            }`}
-          >
-            <Avatar nome={membro.nome} status={membro.status} />
-            <span className="truncate">{membro.nome}</span>
-          </li>
-        ))}
-      </ul>
+      {erro ? (
+        <p className="px-2 text-sm text-erro">{erro}</p>
+      ) : membros === null ? (
+        <p className="px-2 text-sm text-texto-apagado">Carregando…</p>
+      ) : (
+        <ul>
+          {membros.map((membro) => (
+            <li key={membro.id} className="flex items-center gap-3 rounded px-2 py-1.5 hover:bg-fundo-hover">
+              <Avatar nome={membro.nome} url={membro.avatarUrl} />
+              <span className="truncate">{membro.nome}</span>
+              {membro.papel === 'dono' && (
+                <span title="Dono do servidor" aria-label="Dono do servidor" className="text-destaque-texto">
+                  ♛
+                </span>
+              )}
+            </li>
+          ))}
+        </ul>
+      )}
     </aside>
   )
 }
