@@ -74,6 +74,16 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 
 ## Entradas
 
+### 2026-12-03 — lokyuss (com o Claude) — Etapa 2 (interface)
+**Feito:** telas de conta na branch `etapa2-telas-de-conta` (PR aberto para o stydavyd revisar), em `src/renderer/features/auth/`: entrar, cadastrar (com o aviso "confira seu e-mail"), tela de carregamento, painel do usuário embaixo da lista de canais (avatar, nome real, editar perfil, sair) e janela de editar perfil (nome e URL do avatar). Usa só `lib/auth.ts` e `lib/perfis.ts`; nada em `lib/` foi alterado. Testado de ponta a ponta com o Supabase real. **Etapa 2 marcada no `PLANO.md`.**
+**Decidido:**
+- O `Avatar` agora aceita `url` (foto); se a foto não carregar, mostra a inicial.
+- A `ListaDeCanais` ganhou a prop `rodape` (onde fica o painel do usuário).
+- A URL do avatar precisa começar com `https://` (conferido na interface).
+
+**Para o outro:** revisar o PR da Etapa 2. Servidores, canais e chat ainda usam dados de exemplo; ligar isso aos dados reais é a interface das Etapas 3 e 4.
+**Próximos passos:** lokyuss: interface da Etapa 3 (servidores, canais, convite); configurar o Supabase Auth.
+
 ### 2026-12-03 — lokyuss (com o Claude) — Revisão do PR #8 (passe do LiveKit)
 **Feito:** revisão de segurança do **PR #8** e aprovação no GitHub. A chave secreta fica só no servidor, o passe só sai para quem está logado e é membro de um canal de voz, vale só para aquela sala por 1 hora e usa a identidade real do usuário. Não dá poder de administrador da sala. A `pode_entrar_na_voz` tem `search_path` fixo. Não há tabela nova, então não precisa de política nova.
 **Para o outro (sugestões, sem pressa):**

@@ -30,7 +30,7 @@ Gerenciador de pacotes: **npm**. Versão do Node: **LTS atual**.
 
 - [ ] **Etapa 0 — Preparação**: Git, Node LTS, VS Code e Claude Code instalados nos dois PCs; ambos com acesso ao repositório e ao projeto Supabase.
 - [x] **Etapa 1 — Esqueleto**: projeto Electron + React + TS + Tailwind rodando; janela com o layout fixo (barra de servidores, lista de canais, área de chat, lista de membros), ainda sem dados reais.
-- [ ] **Etapa 2 — Contas**: cadastro, login e logout (Supabase Auth); perfil com nome e avatar.
+- [x] **Etapa 2 — Contas**: cadastro, login e logout (Supabase Auth); perfil com nome e avatar.
 - [ ] **Etapa 3 — Servidores e canais**: criar servidor, convidar por código, entrar, criar canais de **texto e de voz**.
 - [ ] **Etapa 4 — Chat em tempo real**: enviar e receber mensagens ao vivo (Supabase Realtime), histórico com rolagem.
 - [ ] **Etapa 5 — Voz e tela** ⭐: canais de voz com LiveKit, mutar, compartilhar tela com áudio, para até ~20 pessoas.
