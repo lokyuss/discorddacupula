@@ -54,6 +54,16 @@ parâmetros? Atualize aqui.
 | `lib/voz.ts` | `chamada.mostrarTela(participanteId, video)` | Mostra a tela de alguém num `<video>`; devolve função para parar | 5 |
 | `lib/voz.ts` | `chamada.aoDesconectar(callback)` / `chamada.sair()` | Avisa quando a chamada cai / sai da chamada | 5 |
 | `lib/voz.ts` | `pegarAcessoDaSala(canalId)` | (uso interno) passe `{ url, token }` do LiveKit | 5 |
+| `lib/membros.ts` | `listarMembros(servidorId)` | Membros com `id`, `nome`, `avatarUrl`, `papel` (dono primeiro) | 6 |
+| `lib/presenca.ts` | `ficarOnline(status?)` | Chamar após o login; devolve `presenca` | 6 |
+| `lib/presenca.ts` | `presenca.aoMudar(callback)` | `Map` id → `'online'`/`'ausente'` (quem não está no Map está offline); devolve função para parar | 6 |
+| `lib/presenca.ts` | `presenca.mudarStatus(status)` / `presenca.sair()` | Muda para ausente/online / chamar no logout | 6 |
+| `lib/amigos.ts` | `listarAmigos()` | `{ amigos, pedidosRecebidos, pedidosEnviados }`, cada um com `id` e `pessoa` | 6 |
+| `lib/amigos.ts` | `pedirAmizade(usuarioId)` | Pede (só quem está num servidor com você); se a pessoa já tinha pedido, vira amizade | 6 |
+| `lib/amigos.ts` | `aceitarAmizade(amizadeId)` / `removerAmizade(amizadeId)` | Aceita / recusa, cancela ou desfaz | 6 |
+| `lib/amigos.ts` | `ouvirAmizades(aoMudar)` | Avisa mudanças (para recarregar a lista) | 6 |
+| `lib/conversas.ts` | `abrirConversa(usuarioId)` / `listarConversas()` | DM com amigos ou com quem está num servidor com você; `conversa.com` é a outra pessoa | 6 |
+| `lib/conversas.ts` | `listarMensagensDiretas`, `enviarMensagemDireta`, `ouvirMensagensDiretas` | Iguais às do chat de canal, com o id da conversa no lugar do canal | 6 |
 
 ## Pendências abertas
 
@@ -69,6 +79,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [ ] Rodar `npm install` e commitar o `package-lock.json` atualizado (entrou `livekit-client` no `package.json`; o Claude do stydavyd não tem internet para instalar).
 - [ ] Revisar a segurança da captura de tela (`src/main/compartilharTela.ts` e `src/preload/`) e a mudança na CSP.
 - [ ] Tela da chamada de voz (Etapa 5), usando as funções de `lib/voz.ts`.
+- [ ] Políticas da Etapa 6: `amizades`, `conversas` e `mensagens_diretas` (sugestões na entrada da Etapa 6) e decidir sobre o canal de presença.
 
 **stydavyd**
 - [x] ~~Revisar o PR #7 (esqueleto)~~ (merge feito).
@@ -81,11 +92,32 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [x] ~~Corrigir o `gerar_codigo_convite` (7º caractere)~~ (PR #10, aplicado no Supabase em 2026-12-03).
 - [x] ~~Limitar `canPublishSources` e desligar `canPublishData` no passe do LiveKit~~ (PR da Etapa 5 parte 2; precisa publicar a função de novo).
 - [ ] (Mais para frente) tirar da sala de voz quem sai do servidor.
+- [ ] Aplicar a migration `20261204002000_social_amigos_e_conversas` no Supabase.
 - [x] ~~Publicar de novo a função `livekit-token` no Supabase~~ (2026-12-03, versão da Etapa 5 parte 2).
 
 **Já aplicado no Supabase:** todas as migrations até `20261204001000_corrige_codigo_convite` (perfis, servidores e canais, mensagens, pode_entrar_na_voz, as 3 de políticas e a correção do convite).
 
 ## Entradas
+
+### 2026-12-03 — stydavyd (com o Claude) — Etapa 6 (back-end)
+**Feito:** back-end da Etapa 6, adiantado enquanto a interface faz as Etapas 2 a 5. Migration `20261204002000_social_amigos_e_conversas.sql` e `lib/membros.ts`, `lib/presenca.ts`, `lib/amigos.ts`, `lib/conversas.ts` (tabela acima). Testado num PostgreSQL local, junto com as políticas já existentes.
+**Decidido:**
+- **Lista de membros:** `membros` ganhou ligação com `perfis`, para vir com nome e avatar.
+- **Online/ausente:** usa o Presence do Supabase Realtime, sem tabela. Quem não aparece está offline.
+- **Amizade:** só com quem está num servidor com você. Um registro por par de pessoas; se os dois pedirem, vira amizade.
+- **Mensagem direta:** com amigos ou com quem está num servidor com você. Tabelas `conversas` (um par = uma conversa) e `mensagens_diretas`, com tempo real.
+
+**Para o outro (segurança):** `amizades`, `conversas` e `mensagens_diretas` estão com RLS ligado e sem políticas. Sugestão:
+- `amizades`: os dois lados **leem** (`auth.uid() in (de_id, para_id)`); os dois lados **apagam** (recusar, cancelar ou desfazer); ninguém insere nem altera pelo app (só via `pedir_amizade` e `aceitar_amizade`).
+- `conversas`: participante **lê** (`auth.uid() in (usuario_a, usuario_b)`); ninguém insere, altera nem apaga pelo app (só via `abrir_conversa`).
+- `mensagens_diretas`: participante **lê** (`public.eh_participante_da_conversa(conversa_id)`); participante **insere** só com `autor_id = auth.uid()` (permissão de coluna: `conversa_id`, `conteudo`). Editar/apagar: Etapa 7.
+- O tempo real de `amizades` e `mensagens_diretas` respeita essas políticas.
+- **Presence:** o canal `presenca:geral` é público para quem tem a chave do app. Cada um anuncia só o próprio id e status. Se quiser fechar, dá para usar o Realtime Authorization (canais privados).
+- Revisar as funções `security definer`: `compartilha_servidor`, `eh_amigo`, `eh_participante_da_conversa`, `pedir_amizade`, `aceitar_amizade` e `abrir_conversa`.
+
+**Próximos passos:**
+- stydavyd: aplicar a migration no Supabase.
+- lokyuss: políticas da Etapa 6 quando chegar nela; interface das Etapas 3 a 6.
 
 ### 2026-12-03 — lokyuss (com o Claude) — Etapa 2 (interface)
 **Feito:** telas de conta na branch `etapa2-telas-de-conta` (PR aberto para o stydavyd revisar), em `src/renderer/features/auth/`: entrar, cadastrar (com o aviso "confira seu e-mail"), tela de carregamento, painel do usuário embaixo da lista de canais (avatar, nome real, editar perfil, sair) e janela de editar perfil (nome e URL do avatar). Usa só `lib/auth.ts` e `lib/perfis.ts`; nada em `lib/` foi alterado. Testado de ponta a ponta com o Supabase real. **Etapa 2 marcada no `PLANO.md`.**
