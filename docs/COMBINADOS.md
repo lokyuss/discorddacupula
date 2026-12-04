@@ -77,6 +77,7 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [ ] Configurar o Supabase Auth (confirmação de e-mail, regras de senha).
 - [ ] Segurança da Etapa 7: políticas de `reacoes`, do bucket `anexos`, editar/apagar mensagens e permissão da coluna `anexos` (sugestões no diário do stydavyd).
 - [x] ~~Rodar `npm install` e commitar o `package-lock.json` atualizado~~ (2026-12-03, PR da branch `seguranca-navegacao-electron`).
+- [ ] Revisar a segurança de "tirar da voz quem sai do servidor": gatilhos da migration `20261204004000_tirar_da_voz`, a função `tirar-da-voz` e o passe de 10 minutos.
 - [ ] Revisar a segurança da captura de tela (`src/main/compartilharTela.ts` e `src/preload/`) e a mudança na CSP.
 - [ ] Tela da chamada de voz (Etapa 5), usando as funções de `lib/voz.ts`.
 - [ ] Políticas da Etapa 6: `amizades`, `conversas` e `mensagens_diretas` (sugestões na entrada da Etapa 6) e decidir sobre o canal de presença.
@@ -91,7 +92,8 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 - [x] ~~Aplicar no Supabase as políticas do PR #9~~ (2026-12-03).
 - [x] ~~Corrigir o `gerar_codigo_convite` (7º caractere)~~ (PR #10, aplicado no Supabase em 2026-12-03).
 - [x] ~~Limitar `canPublishSources` e desligar `canPublishData` no passe do LiveKit~~ (PR da Etapa 5 parte 2; precisa publicar a função de novo).
-- [ ] (Mais para frente) tirar da sala de voz quem sai do servidor.
+- [x] ~~Tirar da sala de voz quem sai do servidor~~ (2026-12-04, migration `20261204004000_tirar_da_voz` + função `tirar-da-voz`).
+- [ ] Aplicar a migration `20261204004000_tirar_da_voz`, criar os segredos (Vault e `TIRAR_DA_VOZ_SEGREDO`), publicar `tirar-da-voz` e publicar de novo a `livekit-token` (passe de 10 minutos).
 - [ ] Presença privada: pôr `private: true` no canal de `lib/presenca.ts` quando a política do lokyuss (Realtime Authorization) estiver pronta. Combinar juntos.
 - [x] ~~`backgroundColor` da janela (`src/main/index.ts`) para `#0b0b0c` (paleta Meia-Noite)~~ (já estava no código; conferido em 2026-12-03).
 - [x] ~~Aplicar a migration `20261204003000_mensagens_ricas` no Supabase~~ (conferido em 2026-12-03: coluna `anexos`, tabela `reacoes`, bucket `anexos` e gatilhos existem).

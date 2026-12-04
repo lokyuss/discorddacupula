@@ -16,6 +16,18 @@ Entrada nova vai **no topo** (a mais recente primeiro), neste formato:
 
 ## Entradas
 
+### 2026-12-04 — Tirar da sala de voz quem sai do servidor
+**Feito:**
+- Migration `20261204004000_tirar_da_voz.sql`: quando alguém deixa de ser membro (sai, é tirado ou apaga a conta), um gatilho avisa a nova Edge Function `tirar-da-voz`, que desconecta a pessoa das salas de voz daquele servidor no LiveKit. Quando um canal de voz é apagado (sozinho ou com o servidor), a sala é fechada e todos saem.
+- O aviso é um pedido HTTP do próprio banco (extensão `pg_net`), enviado só depois que a saída dá certo. Se faltar configuração ou o envio falhar, a pessoa sai do servidor normalmente; o banco só registra um aviso no log.
+- Nova Edge Function `supabase/functions/tirar-da-voz`: só aceita pedidos com o cabeçalho `x-segredo` certo (segredo `TIRAR_DA_VOZ_SEGREDO`, guardado também no Vault do banco). "Pessoa já não estava na sala" não conta como erro.
+- `livekit-token`: o passe agora vale **10 minutos** (antes 1 hora). Um passe não pode ser cancelado, então quem foi tirado poderia voltar com ele; com 10 minutos, essa janela fica curta. Chamadas longas não caem, porque o LiveKit renova sozinho o passe de quem está conectado.
+- Testes do banco: a imitação ganhou `net.http_post` (guarda o pedido numa tabela) e o Vault; 9 verificações novas no `1_fluxo.sql`. Tudo passando num PostgreSQL local.
+
+**Para o outro (segurança):** revisar `avisar_tirar_da_voz`, `tirar_da_voz_quem_saiu` e `fechar_sala_do_canal_apagado` (todas `security definer`, sem `execute` para o app), a função `tirar-da-voz` (publicada sem verificação de login, protegida pelo `x-segredo`) e a troca do passe para 10 minutos. Ainda sobra uma janela de até 10 minutos em que um app modificado poderia voltar à sala com um passe antigo.
+
+**Próximos passos:** stydavyd: aplicar a migration, criar os segredos, publicar `tirar-da-voz` e publicar de novo a `livekit-token` (passo a passo no PR). lokyuss: revisar o PR.
+
 ### 2026-12-03 — Teste da `livekit-token`, migration da Etapa 7 e testes automáticos
 **Feito:**
 - **Testes automáticos (PR #24, entrada que faltava):** `supabase/testes/rodar.sh` roda num PostgreSQL vazio a imitação do Supabase, todas as migrations em ordem e os testes de `supabase/testes/1_fluxo.sql`. O GitHub roda isso sozinho em todo PR e em todo merge na `main` (`.github/workflows/testes.yml`); se algo quebrar, o PR mostra um X vermelho.
