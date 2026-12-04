@@ -21,7 +21,7 @@ export default function AreaDoChat({ nomeDoCanal, mensagens }: AreaDoChatProps) 
             <Avatar nome={mensagem.autor} />
             <div>
               <div className="flex items-baseline gap-2">
-                <span className="font-semibold text-destaque">{mensagem.autor}</span>
+                <span className="font-semibold text-destaque-texto">{mensagem.autor}</span>
                 <span className="text-xs text-texto-apagado">{mensagem.horario}</span>
               </div>
               <p className="select-text">{mensagem.texto}</p>

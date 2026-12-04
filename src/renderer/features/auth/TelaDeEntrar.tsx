@@ -47,7 +47,7 @@ export default function TelaDeEntrar({ irParaCadastro, avisoInicial }: TelaDeEnt
       </form>
       <p className="mt-4 text-sm text-texto-apagado">
         Ainda não tem conta?{' '}
-        <button type="button" onClick={irParaCadastro} className="text-destaque hover:underline">
+        <button type="button" onClick={irParaCadastro} className="text-destaque-texto hover:underline">
           Cadastre-se
         </button>
       </p>

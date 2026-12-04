@@ -29,7 +29,7 @@ export default function PainelDoUsuario({ perfil, email, aoEditarPerfil }: Paine
 
   return (
     <div className="border-t border-borda bg-fundo-escuro/60 p-2">
-      {erro && <p className="mb-1 text-xs text-red-300">{erro}</p>}
+      {erro && <p className="mb-1 text-xs text-erro">{erro}</p>}
       <div className="flex items-center gap-2">
         <Avatar nome={nome} url={perfil?.avatarUrl} status="online" />
         <div className="min-w-0 flex-1">
@@ -55,7 +55,7 @@ export default function PainelDoUsuario({ perfil, email, aoEditarPerfil }: Paine
           disabled={saindo}
           title="Sair"
           aria-label="Sair"
-          className="rounded p-1.5 text-texto-apagado hover:bg-fundo-hover hover:text-red-300 disabled:opacity-50"
+          className="rounded p-1.5 text-texto-apagado hover:bg-fundo-hover hover:text-erro disabled:opacity-50"
         >
           ⎋
         </button>

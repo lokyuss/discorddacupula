@@ -17,8 +17,8 @@ export default function BarraDeServidores({ servidores, servidorAtivoId }: Barra
             title={servidor.nome}
             className={`flex h-12 w-12 items-center justify-center font-semibold transition-all ${
               ativo
-                ? 'rounded-2xl bg-destaque text-fundo-escuro'
-                : 'rounded-full bg-fundo-chat text-texto hover:rounded-2xl hover:bg-destaque-forte hover:text-fundo-escuro'
+                ? 'rounded-2xl bg-destaque text-texto-no-destaque'
+                : 'rounded-full bg-fundo-chat text-texto hover:rounded-2xl hover:bg-destaque-forte hover:text-texto-no-destaque'
             }`}
           >
             {servidor.sigla}
@@ -28,7 +28,7 @@ export default function BarraDeServidores({ servidores, servidorAtivoId }: Barra
       <div className="my-1 h-px w-8 bg-borda" />
       <button
         title="Criar servidor"
-        className="flex h-12 w-12 items-center justify-center rounded-full bg-fundo-chat text-2xl text-destaque transition-all hover:rounded-2xl hover:bg-destaque hover:text-fundo-escuro"
+        className="flex h-12 w-12 items-center justify-center rounded-full bg-fundo-chat text-2xl text-destaque-texto transition-all hover:rounded-2xl hover:bg-destaque hover:text-texto-no-destaque"
       >
         +
       </button>

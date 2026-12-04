@@ -74,6 +74,21 @@ Lista curta do que está esperando alguém. Quem resolver, risca (~~assim~~) e a
 
 ## Entradas
 
+### 2026-12-03 — lokyuss (com o Claude) — Nova paleta: Meia-Noite
+**Feito:** troca da paleta **Noite Âmbar** pela **Meia-Noite** (fundos pretos, destaque azul), na branch `troca-de-cores`. Essa branch foi feita **em cima do PR #15**, para mudar também as cores das telas de conta.
+- As cores mudaram só em `src/renderer/styles/global.css`. As cores fixas dos componentes (vermelho dos erros, preto atrás das janelas) foram para o tema.
+- Cores novas no tema: `texto-no-destaque` (texto em cima de botão), `destaque-texto` (azul claro para links, autores e avisos), `erro` e `sombra`.
+- Contraste conferido: todo texto passa de 4,5:1 (texto 15:1, links 7:1, erro 6:1, branco no botão 5,9:1).
+- Seção 7 do `PLANO.md` atualizada.
+
+**Decidido:**
+- Componentes **não** usam cor fixa (`red-300`, `#...`). Toda cor nova entra no `@theme` do `global.css`.
+- Para **texto** em destaque, use `text-destaque-texto`, e não `text-destaque`: o azul escuro é ilegível como texto no fundo preto.
+- Texto em cima de `bg-destaque` usa `text-texto-no-destaque`.
+
+**Para o outro:** fazer o merge do #15 **antes** do PR das cores. Se a tela da chamada usar cores, siga as regras acima.
+**Próximos passos:** lokyuss: interface da Etapa 3 e tela da chamada.
+
 ### 2026-12-03 — lokyuss (com o Claude) — Etapa 2 (interface)
 **Feito:** telas de conta na branch `etapa2-telas-de-conta` (PR aberto para o stydavyd revisar), em `src/renderer/features/auth/`: entrar, cadastrar (com o aviso "confira seu e-mail"), tela de carregamento, painel do usuário embaixo da lista de canais (avatar, nome real, editar perfil, sair) e janela de editar perfil (nome e URL do avatar). Usa só `lib/auth.ts` e `lib/perfis.ts`; nada em `lib/` foi alterado. Testado de ponta a ponta com o Supabase real. **Etapa 2 marcada no `PLANO.md`.**
 **Decidido:**

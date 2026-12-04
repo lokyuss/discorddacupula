@@ -10,7 +10,7 @@ export default function BotaoPrincipal({ texto, textoCarregando, carregando }: B
     <button
       type="submit"
       disabled={carregando}
-      className="w-full rounded bg-destaque py-2 font-semibold text-fundo-escuro hover:bg-destaque-forte disabled:cursor-not-allowed disabled:opacity-60"
+      className="w-full rounded bg-destaque py-2 font-semibold text-texto-no-destaque hover:bg-destaque-forte disabled:cursor-not-allowed disabled:opacity-60"
     >
       {carregando ? textoCarregando : texto}
     </button>

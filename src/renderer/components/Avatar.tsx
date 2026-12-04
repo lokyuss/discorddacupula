@@ -28,7 +28,7 @@ export default function Avatar({ nome, url, status }: AvatarProps) {
           className="h-9 w-9 rounded-full object-cover"
         />
       ) : (
-        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-destaque-forte font-semibold text-fundo-escuro">
+        <div className="flex h-9 w-9 items-center justify-center rounded-full bg-destaque-forte font-semibold text-texto-no-destaque">
           {nome.charAt(0).toUpperCase()}
         </div>
       )}
